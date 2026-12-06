@@ -106,3 +106,4 @@ textarea.inp{height:110px;padding:12px 14px;font-weight:500;resize:vertical}
 .login{padding:calc(env(safe-area-inset-top) + 60px) 24px 24px}
 .login h1{font-size:30px;margin:0 0 6px}.login p{color:var(--sub);margin:0 0 28px}
 .login .campo{margin-bottom:14px}
+.leyenda i{display:inline-block}

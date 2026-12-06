@@ -20,8 +20,10 @@ const ct = (t) => colTropa[t] || '#9AA7BC';
 
 // Fecha de referencia: último día con datos de Mixer One.
 let REF = null;
+const hoyAR = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+// Día de referencia = último día COMPLETO con datos de Mixer One (el día en curso se muestra aparte).
 async function ref() {
-  if (!REF) { const r = await q(sb.from('mv_mx_corral_dia').select('fecha').order('fecha', { ascending: false }).limit(1)); REF = r[0]?.fecha; }
+  if (!REF) { const r = await q(sb.from('mv_mx_corral_dia').select('fecha').lt('fecha', hoyAR()).order('fecha', { ascending: false }).limit(1)); REF = r[0]?.fecha; }
   return REF;
 }
 let CORRALES = null;
@@ -158,11 +160,14 @@ async function cabeceraCorral(id, on, tres) {
 
 async function corralComida(id) {
   const D = await ref();
-  const [serie, comida, entregas] = await Promise.all([
+  const H = hoyAR();
+  const [serie, comida, entregas, enCurso] = await Promise.all([
     q(sb.from('v_corral_dia').select('fecha,kg_ms_cab,kg_ms,kg_tc,kg_indicado,entregas,receta').eq('corral_id', id).gte('fecha', addDias(D, -29)).lte('fecha', D).order('fecha')),
     q(sb.from('v_corral_comida').select('insumo,kg_tc,kg_ms,dieta').eq('corral_id', id).eq('fecha', D)),
     q(sb.from('v_corral_entregas').select('hora,kg_real,kg_indicado,receta').eq('corral_id', id).eq('fecha', D).order('hora')),
+    q(sb.from('v_corral_dia').select('kg_ms_cab,entregas').eq('corral_id', id).eq('fecha', H)),
   ]);
+  const hoy = enCurso[0];
   const ult = serie[serie.length - 1] || {}; const u7 = serie.slice(-7).filter((s) => s.kg_ms_cab != null);
   const esperadas = Math.max(...serie.map((s) => s.entregas || 0), 1);
   const prom7 = u7.reduce((a, s) => a + Number(s.kg_ms_cab), 0) / (u7.length || 1);
@@ -170,9 +175,11 @@ async function corralComida(id) {
   const real = entregas.reduce((a, e) => a + Number(e.kg_real), 0), ind = entregas.reduce((a, e) => a + Number(e.kg_indicado), 0);
   const desv = ind ? (real - ind) / ind * 100 : null;
   pintar(`${await cabeceraCorral(id, 'comida', [[n(ult.kg_ms_cab, 1), 'kg MS/cab ' + dm(D)], [n(prom7, 1), 'Prom. 7 d'], [`${n(ult.entregas)} de ${esperadas}`, 'Entregas']])}
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Consumo 30 días</h2><span class="nota">kg MS/cab</span></div>
-      <div class="fig"><svg id="g1" role="img" aria-label="Consumo de materia seca por cabeza de los últimos 30 días"></svg></div>
-      <div class="leyenda"><span><i class="dot" style="width:12px;height:12px;background:#F59E0B"></i>Menos entregas</span><span><i style="width:14px;border-top:2px dashed #1E88F5"></i>Cambio de receta</span></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Consumo por día</h2><span class="nota">kg MS por cabeza</span></div>
+      <div class="nota">Cada barra es un día completo. La línea es el promedio de los últimos 7 días.</div>
+      <div class="fig"><svg id="g1" role="img" aria-label="Consumo de materia seca por cabeza, día por día, últimos 30 días"></svg></div>
+      <div class="leyenda"><span><i style="width:12px;height:12px;border-radius:3px;background:#1E88F5"></i>Todas las entregas</span><span><i style="width:12px;height:12px;border-radius:3px;background:#F59E0B"></i>Faltó una entrega</span><span><i style="width:14px;border-top:2px dashed #1B2233"></i>Prom. 7 d</span></div>
+      ${hoy ? `<div class="msg info" style="margin:12px 0 0">Hoy ${dm(H)}, en curso: ${n(hoy.entregas)} de ${esperadas} entregas · ${n(hoy.kg_ms_cab, 1)} kg MS/cab hasta ahora</div>` : ''}</div>
     <div class="card"><h2>Qué come</h2><div class="nota">${esc(comida[0]?.dieta || '')} · de cada 10 kg de comida (tal cual)</div>
       ${tc ? `<div class="compo">${comida.map((c, i) => `<div style="width:${c.kg_tc / tc * 100}%;background:${cols[i % 5]}">${Math.round(c.kg_tc / tc * 10) || ''}</div>`).join('')}</div>
       ${comida.map((c, i) => `<div class="fila-lista"><span class="dot" style="border-radius:4px;background:${cols[i % 5]}"></span>${esc(c.insumo)}<b class="der">${n(c.kg_tc)} kg</b></div>`).join('')}` : '<div class="vacio">Sin datos ese día.</div>'}</div>
@@ -182,15 +189,17 @@ async function corralComida(id) {
       ${entregas.map((e) => `<div class="fila-lista"><b>${esc((e.hora || '').slice(0, 5))}</b><span>${n(e.kg_real)} <span class="nota" style="display:inline">/ ${n(e.kg_indicado)}</span></span><b class="der">${e.kg_indicado ? ((e.kg_real - e.kg_indicado) / e.kg_indicado * 100 >= 0 ? '+' : '−') + n(Math.abs((e.kg_real - e.kg_indicado) / e.kg_indicado * 100), 1) + ' %' : ''}</b></div>`).join('') || '<div class="vacio">Sin entregas ese día.</div>'}</div>`, 'resumenes');
   const s = document.getElementById('g1');
   const draw = () => {
-    const W = s.clientWidth, H = s.clientHeight, L = 26, R = W - 6, T = 8, B = H - 20;
-    const vals = serie.map((x) => (x.kg_ms_cab == null ? null : Number(x.kg_ms_cab))); const mx = Math.max(4, ...vals.filter((v) => v != null)) * 1.15;
-    const X = (i) => L + i * (R - L) / Math.max(1, serie.length - 1), Y = (v) => B - v / mx * (B - T);
-    const pts = vals.map((v, i) => (v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`)).filter(Boolean).join(' ');
-    let cambios = ''; serie.forEach((x, i) => { if (i && x.receta !== serie[i - 1].receta) cambios += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${B}" stroke="#1E88F5" stroke-dasharray="4 4"/>`; });
-    const marcas = serie.map((x, i) => ((x.entregas || 0) < esperadas && x.kg_ms_cab != null ? `<circle cx="${X(i)}" cy="${Y(x.kg_ms_cab)}" r="5.5" fill="#F59E0B" stroke="#fff" stroke-width="2"/>` : '')).join('');
-    const grid = [0.33, 0.66, 1].map((f) => { const v = Math.round(mx * f / 1.15); return `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E6EBF3"/><text x="0" y="${Y(v) + 4}" font-size="11" fill="#5B6576">${v}</text>`; }).join('');
-    s.innerHTML = `${grid}${cambios}<polyline points="${pts}" fill="none" stroke="#1E88F5" stroke-width="2.5" stroke-linejoin="round"/>${marcas}
-      <text x="${L}" y="${H - 4}" font-size="11" fill="#5B6576">${dm(serie[0]?.fecha)}</text><text x="${R}" y="${H - 4}" font-size="11" fill="#5B6576" text-anchor="end">${dm(serie[serie.length - 1]?.fecha)}</text>`;
+    const W = s.clientWidth, Hh = s.clientHeight, L = 24, R = W - 4, T = 18, B = Hh - 20;
+    const vals = serie.map((x) => (x.kg_ms_cab == null ? 0 : Number(x.kg_ms_cab)));
+    const top = Math.max(4, ...vals); const paso = top > 12 ? 5 : top > 6 ? 4 : 2; const mx = Math.ceil(top / paso) * paso;
+    const Y = (v) => B - v / mx * (B - T); const bw = (R - L) / serie.length;
+    let grid = ''; for (let v = 0; v <= mx; v += paso) grid += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E6EBF3"/><text x="0" y="${Y(v) + 4}" font-size="11" fill="#5B6576">${v}</text>`;
+    const barras = serie.map((x, i) => { const v = vals[i]; const poco = (x.entregas || 0) < esperadas;
+      return `<rect x="${(L + i * bw + 1).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${(B - Y(v)).toFixed(1)}" rx="2" fill="${poco ? '#F59E0B' : '#1E88F5'}" fill-opacity="${poco ? 1 : 0.85}"/>`; }).join('');
+    const yp = Y(prom7); const ult = vals[vals.length - 1];
+    s.innerHTML = `${grid}${barras}<line x1="${L}" x2="${R}" y1="${yp}" y2="${yp}" stroke="#1B2233" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="${R}" y="${Y(ult) - 6}" font-size="12" font-weight="700" fill="#1B2233" text-anchor="end">${n(ult, 1)}</text>
+      <text x="${L}" y="${Hh - 4}" font-size="11" fill="#5B6576">${dm(serie[0]?.fecha)}</text><text x="${R}" y="${Hh - 4}" font-size="11" fill="#5B6576" text-anchor="end">${dm(serie[serie.length - 1]?.fecha)}</text>`;
   };
   new ResizeObserver(draw).observe(s);
 }
