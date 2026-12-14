@@ -279,7 +279,7 @@ async function corralMedicion(id) {
     ...trab.filter((t) => t.fecha > med.inicio && t.pesados > 0).map((t) => ({ f: t.fecha, cls: 'parcial', t: `Pesada · ${n(t.pesados)} de ${n(t.en_corral)}`, d: 'Parcial: no corta la medición' })),
     { f: med.inicio, cls: '', t: 'Inicio de la medición', d: `${n(c.cab_inicio)} cab · ${n((c.kg_inicio || 0) / 1000, 1)} t${med.estimado_inicio ? ' · estimado' : ' · pesado'}` },
   ].sort((a, b) => (b.f > a.f ? 1 : b.f < a.f ? -1 : 0));
-  pintar(`${await cabeceraCorral(id, 'medicion', [[n(c.kg_ms ? c.kg_ms / 1000 : null, 1) + ' t', 'MS entregada'], [n((c.cab_entradas || 0) + (c.cab_salidas || 0)), 'movimientos'], [n(c.conversion, 1), 'conv. parcial']])}
+  pintar(`${await cabeceraCorral(id, 'medicion', [[n(c.kg_ms ? c.kg_ms / 1000 : null, 1) + ' t', 'MS entregada'], [n((c.cab_entradas || 0) + (c.cab_salidas || 0)), 'movimientos'], [dia >= 30 ? n(c.conversion, 1) : '—', dia >= 30 ? 'conversión' : 'conv. desde día 30']])}
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num">Día ${dia}</span><span class="nota">desde ${dm(med.inicio)}</span></div>
       <div class="vida"><div class="riel"><i style="width:${Math.min(100, dia / Math.max(dia, 30) * 100)}%"></i></div>
         <div class="marca" style="left:${30 / Math.max(dia, 30) * 100}%"></div><span class="t" style="left:${Math.min(80, 30 / Math.max(dia, 30) * 100 - 8)}%;font-weight:700;color:var(--ink)">30 días</span>
