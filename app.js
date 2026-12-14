@@ -142,14 +142,15 @@ async function listaCorrales() {
           : `<a class="banda no" href="#corral-${d.corral_id}-medicion"><span>Sin medición</span><b style="color:#1D5FC2">Ver</b></a>`}
     </div>`;
   }).join('');
-  // Corrales que quedaron vacíos pero tuvieron comida en los últimos 30 días (ej. ESPERA): se ven aparte, con su historia.
-  const vacios = await q(sb.from('v_corral_dia').select('corral_id,corral,fecha,cab_mixer').gte('fecha', addDias(D, -30)).not('kg_ms', 'is', null).order('fecha', { ascending: false }));
-  const vistos = new Set(filas.map((f) => f.corral_id)); const ult = {};
-  vacios.forEach((v) => { if (!vistos.has(v.corral_id) && !ult[v.corral_id]) ult[v.corral_id] = v; });
-  const htmlVacios = Object.values(ult).map((v) => `<a class="card" href="#corral-${v.corral_id}-comida" style="display:flex;justify-content:space-between;align-items:center;opacity:.8">
-      <span><b>${esc(v.corral)}</b><div class="nota">Vacío · última comida ${dm(v.fecha)} (${n(v.cab_mixer)} cab)</div></span><b style="color:#1D5FC2">Ver historia</b></a>`).join('');
-  pintar(`${await topLista('c')}<div class="titulo-sec">${n(filas.reduce((a, d) => a + d.cab_insight, 0))} cab · ${filas.length} corrales<small>ganancia últimos 30 días</small></div>${html}
-    ${htmlVacios ? `<div class="titulo-sec">Corrales vacíos<small>últimos 30 días</small></div>${htmlVacios}` : ''}`, 'resumenes');
+  // Todos los corrales activos sin animales hoy (vacíos), con su última comida si la hubo.
+  const activos = (await corrales()).filter((c) => c.activo);
+  const vacios = await q(sb.from('v_corral_dia').select('corral_id,fecha,cab_mixer').not('kg_ms', 'is', null).lte('fecha', D).order('fecha', { ascending: false }).limit(400));
+  const vistos = new Set(filas.map((f) => f.corral_id));
+  const htmlVacios = activos.filter((c) => !vistos.has(c.id)).map((c) => { const v = vacios.find((x) => x.corral_id === c.id);
+    return `<a class="card" href="#corral-${c.id}-comida" style="display:flex;justify-content:space-between;align-items:center;border:2px dashed #C3D2E8;background:#F7F9FC">
+      <span><b>${esc(c.nombre)}</b><div class="nota">Vacío${v ? ` · última comida ${dm(v.fecha)} (${n(v.cab_mixer)} cab)` : ' · sin comida registrada'}</div></span><span class="chip" style="background:#E3E7EE;color:#5B6576">VACÍO</span></a>`; }).join('');
+  pintar(`${await topLista('c')}<div class="titulo-sec">${n(filas.reduce((a, d) => a + d.cab_insight, 0))} cab · ${filas.length} con animales<small>ganancia últimos 30 días</small></div>${html}
+    ${htmlVacios ? `<div class="titulo-sec">Vacíos</div>${htmlVacios}` : ''}`, 'resumenes');
 }
 
 // ---------- detalle de corral ----------
