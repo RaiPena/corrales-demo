@@ -99,7 +99,7 @@ async function listaCorrales() {
     const s = sem.find((x) => x.corral_id === d.corral_id) || {}; const r = res.find((x) => x.grupo === d.corral) || {};
     const m = med.find((x) => x.corral_id === d.corral_id); const e = s.estado || 'NORMAL';
     const dias = m ? difDias(m.inicio, D) : 0;
-    return `<div class="corral pila e-${e}" style="top:calc(env(safe-area-inset-top) + ${10 + i * 56}px);z-index:${2 + i}"><a class="in" href="#corral-${d.corral_id}-comida">
+    return `<div class="corral pila e-${e}" style="top:calc(env(safe-area-inset-top) + ${58 + i * 56}px);z-index:${2 + i}"><a class="in" href="#corral-${d.corral_id}-comida">
       <div class="cab"><div class="nom"><span class="dot" style="background:${colorEstado[e]}"></span>${esc(d.corral)}</div>${estadoChip(e)}</div>
       <div class="nota" style="margin-top:6px">${esc((d.receta || '').split(',')[0] || usoTxt[d.uso] || '')} · ${n(d.cab_insight)} cab</div>
       <div class="dos"><div class="caja" style="background:rgba(255,255,255,.75)"><span class="num">${n(d.kg_ms_cab, 1)}</span> <span class="lbl">kg MS/cab</span></div>
@@ -144,10 +144,10 @@ async function listaCorrales() {
       ${pend.length ? `<button type="button" class="pend" id="irPend"><span class="t" style="background:var(--ambarc);color:var(--ambart)">${pend.length}</span><b style="flex:1;text-align:left">Para poner al día</b>›</button>` : ''}
     </div>
     ${revisar ? `<div class="titulo-sec" id="pend">Para poner al día</div>${revisar}` : ''}
-    <div class="titulo-sec">Con animales<span class="vista" role="group" aria-label="Cómo ver los corrales">
+    <section id="corralesLista" class="modo-${vista()}"><div class="titulo-sec tit-pila">Con animales<span class="vista" role="group" aria-label="Cómo ver los corrales">
       <button type="button" data-v="apilada" aria-label="Apiladas" class="${vista() === 'apilada' ? 'on' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M4 8h16M4 12h16v8H4z"/></svg></button>
       <button type="button" data-v="lista" aria-label="Una debajo de otra" class="${vista() === 'lista' ? 'on' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16v7H4zM4 14h16v6H4z"/></svg></button></span></div>
-    <div id="corralesLista" class="modo-${vista()}">${html}</div>
+    ${html}</section>
     ${htmlVacios ? `<div class="titulo-sec">Vacíos</div>${htmlVacios}` : ''}`, 'resumenes');
   document.querySelectorAll('.vista button').forEach((b) => (b.onclick = () => {
     try { localStorage.setItem('vistaCorrales', b.dataset.v); } catch (e) { VISTA = b.dataset.v; }

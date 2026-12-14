@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top h1{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 .top .sub{font-size:13px;color:#E4EEFF;margin-top:2px}
 /* tapa sólida detrás de la hora y la batería: sin difuminado */
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--azul);z-index:20}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--azul);z-index:70}
 html{background:var(--azul)}body{background:var(--bg)}
 .estado{border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:600}
 .estado i{width:9px;height:9px;border-radius:5px;display:block}
@@ -96,7 +96,7 @@ textarea.inp{height:110px;padding:12px 14px;font-weight:500;resize:vertical}
 .vida .t{position:absolute;top:50px;font-size:11px;color:var(--sub);white-space:nowrap}
 
 /* Barra de abajo (Insights) */
-.nav{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:448px;margin:0 auto;z-index:5;
+.nav{z-index:60!important;position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:448px;margin:0 auto;z-index:5;
   display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:32px;
   background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   border:1px solid rgba(27,34,51,.08);box-shadow:0 8px 30px rgba(27,34,51,.14)}
@@ -157,3 +157,9 @@ textarea.inp{height:110px;padding:12px 14px;font-weight:500;resize:vertical}
 .lg-btn{margin-top:14px;height:56px;border-radius:20px;background:#4089F2}
 .lg-nota{text-align:center;color:var(--sub);font-size:13px;margin-top:18px}
 .lg-pie{text-align:center;color:#6B7280;font-size:13px;letter-spacing:.5px;padding:36px 0 calc(env(safe-area-inset-bottom) + 20px)}
+/* Se traba en "Con animales" y desde ahí se apilan */
+html{scroll-snap-type:y proximity}
+.tit-pila{scroll-snap-align:start;scroll-margin-top:env(safe-area-inset-top)}
+.modo-apilada .tit-pila{position:sticky;top:env(safe-area-inset-top);z-index:50;background:var(--bg);margin:0;padding:12px 20px 10px;height:56px;align-items:center}
+.modo-lista .tit-pila{scroll-snap-align:none}
+#corralesLista{margin-top:10px}
