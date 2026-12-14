@@ -11,7 +11,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cargando{padding:120px 24px;text-align:center;color:var(--sub)}
 
 /* Encabezado azul */
-.top{background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 18px 22px}
+.top{background:linear-gradient(160deg,#3D93F7 0%,#1E7FEF 55%,#1A6FDD 100%);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 18px 22px}
 .top.alto{padding-bottom:84px}
 .top .fila{display:flex;align-items:center;gap:14px}
 .volver{width:44px;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:0}
@@ -135,7 +135,7 @@ textarea.inp{height:110px;padding:12px 14px;font-weight:500;resize:vertical}
 .e-NORMAL.pila{background:#ECFBF1}.e-IRREGULAR.pila{background:#FFF6DC}.e-REVISAR.pila{background:#FDECEC}
 .pila .in{padding:20px 20px 18px}
 .pila .nom{font-size:20px}
-.pila .dos{margin-top:14px}.pila .caja{padding:14px}.pila .num{font-size:30px}
+.pila .dos{margin-top:14px}.pila .caja{padding:14px}.pila .num{font-size:28px}.pila .lbl{white-space:nowrap}
 .vista{display:inline-flex;gap:2px;background:#E1E7F0;border-radius:10px;padding:3px}
 .vista button{width:36px;height:30px;border:0;border-radius:8px;background:none;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .vista .on{background:#fff;color:var(--azul2);box-shadow:0 1px 3px rgba(27,34,51,.15)}
@@ -163,3 +163,23 @@ html{scroll-snap-type:y proximity}
 .modo-apilada .tit-pila{position:sticky;top:env(safe-area-inset-top);z-index:50;background:var(--bg);margin:0;padding:12px 20px 10px;height:56px;align-items:center}
 .modo-lista .tit-pila{scroll-snap-align:none}
 #corralesLista{margin-top:10px}
+
+/* Toques modernos */
+.hero-num,.num,.delta{font-variant-numeric:tabular-nums}
+.hero-tot{gap:12px}
+.hero-der{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.spark{display:block}
+.delta{font-size:12px;font-weight:700;color:var(--sub);background:#F1F4F8;border-radius:10px;padding:3px 8px;white-space:nowrap}
+.delta small{font-weight:500;color:var(--sub)}
+.delta.sube{color:#15803D;background:#E8F7EE}.delta.baja{color:#C62828;background:#FDECEC}
+.corral,.card,.btn,.acc a,.acc button,.nav a,.nav button{transition:transform .15s ease,box-shadow .15s ease}
+.corral:active,.card:active,.btn:active,.acc a:active .t,.acc button:active .t{transform:scale(.97)}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{animation:sube .45s cubic-bezier(.2,.8,.2,1) backwards}
+.pila{animation:sube .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--k,0) * 70ms + 120ms)}
+.t{transition:transform .15s ease}
+.nav a svg,.nav button svg{transition:transform .2s ease}.nav .on svg{transform:translateY(-1px) scale(1.06)}
+/* Carga: esqueleto con brillo */
+.cargando{padding:0}
+.esq{background:linear-gradient(90deg,#E4E9F0 0%,#F2F5F9 50%,#E4E9F0 100%);background-size:200% 100%;animation:brillo 1.2s linear infinite;border-radius:20px}
+@keyframes brillo{from{background-position:200% 0}to{background-position:-200% 0}}
