@@ -140,3 +140,20 @@ textarea.inp{height:110px;padding:12px 14px;font-weight:500;resize:vertical}
 .vista button{width:36px;height:30px;border:0;border-radius:8px;background:none;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .vista .on{background:#fff;color:var(--azul2);box-shadow:0 1px 3px rgba(27,34,51,.15)}
 .modo-lista .pila{position:static;box-shadow:none}
+
+/* Ingreso (como Insights) */
+.lg-top{background:linear-gradient(135deg,#4A8EF2,#2E74E6);color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 56px) 24px 130px;border-radius:0 0 36px 36px}
+.lg-top img{display:block;margin:0 auto 18px}
+.lg-marca{font-size:38px;font-weight:800;letter-spacing:-.5px}
+.lg-sub{font-size:15px;opacity:.85;margin-top:2px}
+.lg-card{position:relative;background:#fff;margin:-96px 24px 0;border-radius:36px;padding:34px 26px 26px;box-shadow:0 18px 40px rgba(27,34,51,.10)}
+.lg-card h1{text-align:center;font-size:30px;font-weight:800;margin:0 0 26px}
+.lg-card .l{font-size:14px;letter-spacing:.3px;margin:0 0 4px 4px}
+.lg-campo{display:flex;align-items:center;gap:14px;height:56px;padding:0 14px;margin-bottom:18px;border-bottom:1.5px solid #E3E7EE}
+.lg-campo:focus-within{border-color:var(--azul)}
+.lg-campo input{flex:1;border:0;outline:0;font-size:17px;background:none;height:100%}
+.lg-campo input::placeholder{color:#B9BEC7;letter-spacing:.5px}
+.lg-campo button{background:none;border:0;padding:6px;cursor:pointer;display:flex}
+.lg-btn{margin-top:14px;height:56px;border-radius:20px;background:#4089F2}
+.lg-nota{text-align:center;color:var(--sub);font-size:13px;margin-top:18px}
+.lg-pie{text-align:center;color:#6B7280;font-size:13px;letter-spacing:.5px;padding:36px 0 calc(env(safe-area-inset-bottom) + 20px)}

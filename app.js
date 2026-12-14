@@ -57,13 +57,21 @@ function error(e) {
 
 // ---------- login ----------
 function login(msg = '') {
-  app.innerHTML = `<form class="login" id="f">
-    <h1>Corrales</h1><p>Mixer One + Insights · SF - Prueba Rai</p>
-    <div class="campo"><label class="l" for="em">Mail</label><input class="inp" id="em" type="email" autocomplete="username" required></div>
-    <div class="campo"><label class="l" for="pw">Contraseña</label><input class="inp" id="pw" type="password" autocomplete="current-password" required></div>
+  const ic = (p) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="#B4BAC4" aria-hidden="true"><path d="${p}"/></svg>`;
+  app.innerHTML = `<div class="lg-top"><img src="logo-blanco.png" alt="" width="54" height="73"><div class="lg-marca">Corrales</div><div class="lg-sub">por InsighTs</div></div>
+  <form class="lg-card" id="f">
+    <h1>Bienvenido</h1>
+    <label class="l" for="em">Usuario</label>
+    <div class="lg-campo">${ic('M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z')}<input id="em" type="email" placeholder="email@ejemplo.com" autocomplete="username" autocapitalize="off" required></div>
+    <label class="l" for="pw">Contraseña</label>
+    <div class="lg-campo">${ic('M7 10V8a5 5 0 0110 0v2h1a1 1 0 011 1v10a1 1 0 01-1 1H6a1 1 0 01-1-1V11a1 1 0 011-1h1zm2 0h6V8a3 3 0 00-6 0v2zm3 4a1.5 1.5 0 00-1 2.6V18h2v-1.4a1.5 1.5 0 00-1-2.6z')}<input id="pw" type="password" placeholder="••••••••" autocomplete="current-password" required>
+      <button type="button" id="ojo" aria-label="Mostrar contraseña">${ic('M12 5C6.5 5 2.7 9.2 1.5 12c1.2 2.8 5 7 10.5 7s9.3-4.2 10.5-7C21.3 9.2 17.5 5 12 5zm0 11a4 4 0 110-8 4 4 0 010 8zm0-2a2 2 0 100-4 2 2 0 000 4z')}</button></div>
     ${msg ? `<div class="msg err" style="margin:0 0 14px">${esc(msg)}</div>` : ''}
-    <button class="btn p" type="submit">Entrar</button>
-  </form>`;
+    <button class="btn p lg-btn" type="submit">Iniciar sesión</button>
+    <div class="lg-nota">¿No tenés usuario? Pedíselo al administrador del establecimiento.</div>
+  </form>
+  <div class="lg-pie">InsighTs IT</div>`;
+  document.getElementById('ojo').onclick = () => { const p = document.getElementById('pw'); p.type = p.type === 'password' ? 'text' : 'password'; };
   document.getElementById('f').onsubmit = async (ev) => {
     ev.preventDefault();
     const { error: e } = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
