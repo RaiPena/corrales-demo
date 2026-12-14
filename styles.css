@@ -17,7 +17,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .volver{width:44px;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:0}
 .top h1{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 .top .sub{font-size:13px;color:#E4EEFF;margin-top:2px}
-.top{position:relative}
 /* tapa sólida detrás de la hora y la batería: sin difuminado */
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--azul);z-index:20}
 html{background:var(--azul)}body{background:var(--bg)}
@@ -118,3 +117,15 @@ textarea.inp{height:110px;padding:12px 14px;font-weight:500;resize:vertical}
 .login h1{font-size:30px;margin:0 0 6px}.login p{color:var(--sub);margin:0 0 28px}
 .login .campo{margin-bottom:14px}
 .leyenda i{display:inline-block}
+
+/* Tarjeta principal (estilo Insights) */
+.hero{position:relative;z-index:1;margin-top:-62px;box-shadow:0 8px 28px rgba(30,60,110,.12);padding:20px 22px 8px}
+.hero-tot{display:flex;align-items:center;padding-bottom:16px;border-bottom:1px solid #DCE2EC}
+.hero-num{font-size:46px;font-weight:800;line-height:1.05;letter-spacing:-1px;margin-top:4px}
+.acc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 0;border-bottom:1px solid #DCE2EC}
+.acc a{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500;text-align:center;color:var(--ink)}
+.t{width:60px;height:60px;border-radius:18px;background:#F1F5FB;color:#7FA6DE;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.t.on{background:var(--azulc);color:var(--azul2)}
+.sinc,.pend{display:flex;align-items:center;gap:16px;padding:14px 0}
+.pend{width:100%;background:none;border:0;border-top:1px solid #DCE2EC;cursor:pointer;font-size:16px;color:var(--ink)}
+.pend .t{width:44px;height:44px;border-radius:14px;font-weight:800;font-size:18px}
