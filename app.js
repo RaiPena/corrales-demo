@@ -105,8 +105,8 @@ async function listaCorrales() {
     const dias = m ? difDias(m.inicio, D) : 0;
     return `<div class="corral pila e-${e}" style="--k:${i};top:calc(env(safe-area-inset-top) + ${50 + i * 46}px);z-index:${2 + i}"><a class="in" href="#corral-${d.corral_id}-comida">
       <div class="cab"><div class="nom"><span class="dot" style="background:${colorEstado[e]}"></span>${esc(d.corral)}</div>${estadoChip(e)}</div>
-      <div class="nota" style="margin-top:6px">${esc((d.receta || '').split(',')[0] || usoTxt[d.uso] || '')} · ${n(d.cab_insight)} cab</div>
-      <div class="dos"><div class="caja" style="background:rgba(255,255,255,.75)"><span class="num">${n(d.kg_ms_cab, 1)}</span> <span class="lbl">kg MS/cab</span></div>
+      <div class="nota" style="margin-top:6px">${esc((d.receta || '').split(',')[0] || usoTxt[d.uso] || '')}</div>
+      <div class="dos tres-c"><div class="caja cab-w"><span class="num">${n(d.cab_insight)}</span> <span class="lbl">cabezas</span></div><div class="caja" style="background:rgba(255,255,255,.75)"><span class="num">${n(d.kg_ms_cab, 1)}</span> <span class="lbl">kg MS/cab</span></div>
       <div class="caja" style="background:rgba(255,255,255,.75)"><span class="num">${n(r.adpv, 2)}</span> <span class="lbl">kg/día</span></div></div></a>
       ${m ? `<a class="banda mide" href="#corral-${d.corral_id}-medicion"><span>MIDIENDO · DÍA ${dias}</span><span class="barra"><i style="width:${Math.min(100, dias / 30 * 100)}%"></i></span></a>`
           : `<a class="banda no" href="#corral-${d.corral_id}-medicion"><span>Sin medición</span><b style="color:#1D5FC2">Ver</b></a>`}

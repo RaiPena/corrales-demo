@@ -218,3 +218,10 @@ html:has(.modo-apilada){scroll-snap-type:y proximity}
 .nav a,.nav button{height:48px;border-radius:24px;font-size:10px}
 .nav svg{width:21px;height:21px}
 .btn{height:48px;font-size:16px;border-radius:14px}
+/* Widget de cabezas en la tarjeta del corral */
+.tres-c{grid-template-columns:.8fr 1.1fr 1fr!important}
+.caja.cab-w{background:#E6EEFF!important}
+.cab-w .num{color:#2453C7}.cab-w .lbl{color:#4F6FB8}
+.tres-c .caja{padding:10px!important;white-space:nowrap}
+.tres-c .num{font-size:20px!important}
+.tres-c .lbl{display:block;margin-top:1px}
