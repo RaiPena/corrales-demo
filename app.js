@@ -72,8 +72,8 @@ function login(msg = '') {
 }
 
 // ---------- barra Corrales · Tropas · Mixer ----------
-const topLista = async (on) => `<div class="top"><h1 style="font-size:30px">${on === 't' ? 'Tropas' : on === 'm' ? 'Mixer' : 'Corrales'}</h1>
-  <div class="sub">SF - Prueba Rai · datos al ${dm(await ref())}</div></div>`;
+const topLista = async (on, extra = '') => `<div class="top"><h1 style="font-size:26px;font-weight:800">${on === 't' ? 'Tropas' : on === 'm' ? 'Mixer' : 'Corrales'}</h1>
+  <div class="sub">SF - Prueba Rai · datos al ${dm(await ref())}</div>${extra}</div>`;
 
 // ---------- Corrales ----------
 async function listaCorrales() {
@@ -84,16 +84,23 @@ async function listaCorrales() {
     q(sb.rpc('f_resultado', { p_desde: addDias(D, -30), p_hasta: D, p_agrupar: 'corral' })),
     q(sb.from('medicion_corral').select('id,corral_id,inicio').eq('estado', 'activa')),
   ]);
+  const notas = await q(sb.from('nota_corral').select('corral_id,fecha,motivo,texto').gte('fecha', addDias(D, -2)).order('creado', { ascending: false }));
+  let sinNota = 0;
   const filas = dia.filter((d) => d.cab_insight > 0).sort((a, b) => a.corral.localeCompare(b.corral));
   const html = filas.map((d) => {
     const s = sem.find((x) => x.corral_id === d.corral_id) || {}; const r = res.find((x) => x.grupo === d.corral) || {};
     const m = med.find((x) => x.corral_id === d.corral_id); const e = s.estado || 'NORMAL';
     const dias = m ? difDias(m.inicio, D) : 0;
+    const nt = notas.find((x) => x.corral_id === d.corral_id); if (e !== 'NORMAL' && !nt) sinNota++;
+    const notaHtml = e === 'NORMAL' ? '' : nt
+      ? `<a class="banda no" href="#nota-${d.corral_id}"><span>📝 <b style="color:var(--ink)">${esc(nt.motivo)}</b>${nt.texto ? ' · ' + esc(nt.texto) : ''}</span></a>`
+      : `<a class="banda no" href="#nota-${d.corral_id}"><span>${esc(porQue(s))}</span><b style="color:#1D5FC2">¿Qué pasó? ›</b></a>`;
     return `<div class="corral e-${e}"><a class="in" href="#corral-${d.corral_id}-comida">
       <div class="cab"><div class="nom"><span class="dot" style="background:${colorEstado[e]}"></span>${esc(d.corral)}</div>${estadoChip(e)}</div>
       <div class="nota" style="margin-top:6px">${esc((d.receta || '').split(',')[0] || usoTxt[d.uso] || '')} · ${n(d.cab_insight)} cab</div>
       <div class="dos"><div class="caja" style="background:rgba(255,255,255,.75)"><span class="num">${n(d.kg_ms_cab, 1)}</span> <span class="lbl">kg MS/cab</span></div>
       <div class="caja" style="background:rgba(255,255,255,.75)"><span class="num">${n(r.adpv, 2)}</span> <span class="lbl">kg/día</span></div></div></a>
+      ${notaHtml}
       ${m ? `<a class="banda mide" href="#corral-${d.corral_id}-medicion"><span>MIDIENDO · DÍA ${dias}</span><span class="barra"><i style="width:${Math.min(100, dias / 30 * 100)}%"></i></span></a>`
           : `<a class="banda no" href="#corral-${d.corral_id}-medicion"><span>Sin medición</span><b style="color:#1D5FC2">Ver</b></a>`}
     </div>`;
@@ -108,10 +115,12 @@ async function listaCorrales() {
   const [sync, pend] = await Promise.all([q(sb.from('v_estado_sync').select('*')), q(sb.from('v_pendientes').select('*'))]);
   const horas = (t) => (t ? (Date.now() - new Date(t)) / 36e5 : 999);
   const malSync = sync.filter((x) => !x.ultima_salio_bien || horas(x.ultima_ok) > (x.fuente === 'Mixer One' ? 8 : 36));
-  const estado = `<div class="card" style="display:flex;align-items:center;gap:12px">
-      <span class="dot" style="width:16px;height:16px;border-radius:8px;background:${malSync.length || pend.length ? '#DC2626' : '#16A34A'}"></span>
-      <span style="flex:1"><b>${malSync.length ? 'Revisar sincronización' : pend.length ? `${pend.length} ${pend.length === 1 ? 'cosa' : 'cosas'} para poner al día` : 'Todo al día'}</b>
-      <div class="nota">${sync.map((x) => `${esc(x.fuente)} ${x.ultima_salio_bien ? '✓' : '✗'} ${x.ultima_ok ? new Date(x.ultima_ok).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}`).join(' · ')}</div></span></div>`;
+  const nPend = pend.length + sinNota;
+  const chip = malSync.length ? ['#EF4444', 'Revisar sincronización'] : nPend ? ['#FBBF24', `${nPend} para revisar`] : ['#4ADE80', 'Todo al día'];
+  const extra = `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button type="button" class="estado" id="verEstado"><i style="background:${chip[0]}"></i>${chip[1]}</button>
+      <a class="cambio" href="#mov">⇄ Cambio de corral</a></div>
+    <div id="detEstado" class="sub" hidden style="margin-top:10px">${sync.map((x) => `${esc(x.fuente)} ${x.ultima_salio_bien ? '✓' : '✗'} ${x.ultima_ok ? new Date(x.ultima_ok).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}`).join(' · ')}</div>`;
   const revisar = pend.map((p) => p.tipo === 'nombre'
     ? `<a class="card" href="#asignar-${encodeURIComponent(p.clave)}" style="display:block;border:2px solid var(--ambarb);background:var(--ambarc)">
         <b>Nombre nuevo en Mixer One: ${esc(p.corral)}</b><div class="nota">${n(p.cab_mixer)} cab · desde ${dm(p.desde)}. ¿Es un corral que ya existe con otro nombre, o uno nuevo?</div>
@@ -119,10 +128,37 @@ async function listaCorrales() {
     : `<a class="card" href="#mov-${p.corral_id}" style="display:block;border:2px solid var(--rojob);background:var(--rojoc)">
         <b>${esc(p.corral)}: no coinciden las cabezas</b><div class="nota">Mixer One ${n(p.cab_mixer)} · app ${n(p.cab_app)} (al ${dm(p.desde)}). Cargá el movimiento que falta.</div>
         <div style="margin-top:8px;font-weight:700;color:#1D5FC2">Cargar cambio de corral ›</div></a>`).join('');
-  pintar(`${await topLista('c')}${estado}${revisar ? `<div class="titulo-sec">Para poner al día</div>${revisar}` : ''}
-    <div class="cont" style="margin-top:14px"><a class="btn p" href="#mov">Cambio de corral</a></div>
+  pintar(`${await topLista('c', extra)}${revisar ? `<div class="titulo-sec">Para poner al día</div>${revisar}` : ''}
     <div class="titulo-sec">${n(filas.reduce((a, d) => a + d.cab_insight, 0))} cab · ${filas.length} con animales<small>ganancia últimos 30 días</small></div>${html}
     ${htmlVacios ? `<div class="titulo-sec">Vacíos</div>${htmlVacios}` : ''}`, 'resumenes');
+  document.getElementById('verEstado').onclick = () => { const x = document.getElementById('detEstado'); x.hidden = !x.hidden; };
+}
+const porQue = (s) => s.dia_sin_comida ? 'Un día sin comida' : s.cabezas_distintas ? `Cabezas: Mixer ${n(s.cab_mixer)} · app ${n(s.cab_insight)}`
+  : s.faltan_entregas ? 'Faltó alguna entrega' : Number(s.desvio_pct) >= 5 ? `Desvío de ${n(s.desvio_pct, 1)} %` : 'Revisar';
+
+// ---------- Nota: ¿qué pasó en el corral? ----------
+async function nota(id) {
+  const D = await ref(); const c = (await corrales()).find((x) => x.id === Number(id));
+  const [sem, hist] = await Promise.all([q(sb.from('v_corral_semaforo').select('*').eq('corral_id', id)), q(sb.from('nota_corral').select('*').eq('corral_id', id).order('creado', { ascending: false }).limit(10))]);
+  const s = sem[0] || {}; const motivos = ['Se rompió el mixer', 'Lluvia o barro', 'Cambio de dieta', 'Entró o salió hacienda', 'Error de carga en Mixer One', 'Otro'];
+  let sel = null;
+  const pinta = (msg = '') => {
+    pintar(`<div class="top"><div class="fila">${volver('#corrales')}<div><div class="sub">¿Qué pasó?</div><h1>${esc(c?.nombre)}</h1></div></div></div>
+      ${s.estado && s.estado !== 'NORMAL' ? `<div class="msg info">${estadoChip(s.estado)} ${esc(porQue(s))} · últimos 3 días al ${dm(D)}</div>` : ''}
+      <div class="titulo-sec">Motivo</div>
+      <div class="cont" role="radiogroup">${motivos.map((m) => `<button type="button" role="radio" aria-checked="${sel === m}" class="opc ${sel === m ? 'on' : ''}" data-m="${esc(m)}"><span class="radio"></span><b>${esc(m)}</b></button>`).join('')}
+        <label class="l" for="tx" style="margin-top:14px">Detalle (opcional)</label><textarea class="inp" id="tx" rows="3" placeholder="Ej: el martes no hubo segunda vuelta"></textarea></div>
+      ${msg ? `<div class="msg err">${esc(msg)}</div>` : ''}
+      ${hist.length ? `<div class="card"><h2>Notas anteriores</h2>${hist.map((h) => `<div class="fila-lista"><span style="flex:1"><b>${esc(h.motivo)}</b>${h.texto ? `<div class="nota">${esc(h.texto)}</div>` : ''}</span><span class="nota">${dm(h.fecha)}</span></div>`).join('')}</div>` : ''}
+      <div class="pie"><button class="btn p" id="ok" type="button" ${sel ? '' : 'disabled'}>Guardar nota</button></div>`);
+    const tx = document.getElementById('tx');
+    document.querySelectorAll('.opc').forEach((b) => (b.onclick = () => { const t = tx.value; sel = b.dataset.m; pinta(); document.getElementById('tx').value = t; }));
+    document.getElementById('ok').onclick = async () => {
+      try { await q(sb.from('nota_corral').insert({ corral_id: Number(id), fecha: D, motivo: sel, texto: document.getElementById('tx').value.trim() || null })); location.hash = '#corrales'; }
+      catch (e) { pinta(e.message); }
+    };
+  };
+  pinta();
 }
 
 // ---------- detalle de corral ----------
@@ -343,7 +379,7 @@ async function resultado(mid) {
   const fila = (k, v, s = '') => `<div class="fila-lista" style="${s}"><span>${k}</span><b class="der">${v}</b></div>`;
   pintar(`<div class="top alto" style="text-align:center"><div class="sub">${esc(c?.nombre)} · medición cerrada</div><div style="font-weight:600;margin-top:4px">${dm(m.inicio)} → ${dm(m.cierre)} · ${n(m.dias)} días</div>
       <span class="chip ${est ? 'c-irregular' : 'c-normal'}" style="display:inline-block;margin-top:10px">${est ? 'ESTIMADO' : 'PESADO'} · ${n(m.pct_kg_pesados)} % de kg pesados</span></div>
-    <div class="card" style="text-align:center;box-shadow:0 8px 24px rgba(30,60,110,.10)"><div class="lbl" style="font-size:14px">Conversión</div>
+    <div class="card" style="margin-top:-62px;text-align:center;box-shadow:0 8px 24px rgba(30,60,110,.10)"><div class="lbl" style="font-size:14px">Conversión</div>
       <div style="font-size:56px;font-weight:800;line-height:1.1">${n(m.conversion, 1)}</div><div class="nota">kg de MS por kg ganado</div>
       <div class="dos"><div class="caja"><div class="num">${n(m.adpv, 2)}</div><div class="lbl">kg/día</div></div><div class="caja"><div class="num">${n(m.kg_producidos)}</div><div class="lbl">kg producidos</div></div></div></div>
     <div class="card"><h2>Balance</h2>${fila('Al cierre', n(m.kg_cierre) + ' kg')}${fila('+ Salieron', n(m.kg_salidas) + ' kg')}${fila('− Al inicio', n(m.kg_inicio) + ' kg')}${fila('− Entraron', n(m.kg_entradas) + ' kg')}${fila('<b>= Producidos</b>', n(m.kg_producidos) + ' kg', 'color:var(--verde)')}</div>
@@ -497,6 +533,7 @@ async function render() {
     else if (h === 'mixer') await mixer();
     else if (h === 'mov') await movimiento();
     else if ((m = h.match(/^mov-(\d+)$/))) await movimiento(m[1]);
+    else if ((m = h.match(/^nota-(\d+)$/))) await nota(m[1]);
     else if ((m = h.match(/^asignar-(.+)$/))) await asignar(decodeURIComponent(m[1]));
     else if ((m = h.match(/^corral-(\d+)-(comida|animales|medicion)$/))) await ({ comida: corralComida, animales: corralAnimales, medicion: corralMedicion })[m[2]](m[1]);
     else if ((m = h.match(/^animal-(.+)$/))) await animal(m[1]);
