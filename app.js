@@ -72,7 +72,7 @@ function login(msg = '') {
 }
 
 // ---------- barra Corrales · Tropas · Mixer ----------
-const topLista = async (on) => `<div class="top"><h1 style="font-size:24px;font-weight:800">${on === 't' ? 'Tropas' : on === 'm' ? 'Mixer' : 'Corrales'}</h1>
+const topLista = async (on) => `<div class="top"><h1 style="font-size:30px">${on === 't' ? 'Tropas' : on === 'm' ? 'Mixer' : 'Corrales'}</h1>
   <div class="sub">SF - Prueba Rai · datos al ${dm(await ref())}</div></div>`;
 
 // ---------- Corrales ----------
@@ -343,7 +343,7 @@ async function resultado(mid) {
   const fila = (k, v, s = '') => `<div class="fila-lista" style="${s}"><span>${k}</span><b class="der">${v}</b></div>`;
   pintar(`<div class="top alto" style="text-align:center"><div class="sub">${esc(c?.nombre)} · medición cerrada</div><div style="font-weight:600;margin-top:4px">${dm(m.inicio)} → ${dm(m.cierre)} · ${n(m.dias)} días</div>
       <span class="chip ${est ? 'c-irregular' : 'c-normal'}" style="display:inline-block;margin-top:10px">${est ? 'ESTIMADO' : 'PESADO'} · ${n(m.pct_kg_pesados)} % de kg pesados</span></div>
-    <div class="card" style="margin-top:-62px;text-align:center;box-shadow:0 8px 24px rgba(30,60,110,.10)"><div class="lbl" style="font-size:14px">Conversión</div>
+    <div class="card" style="text-align:center;box-shadow:0 8px 24px rgba(30,60,110,.10)"><div class="lbl" style="font-size:14px">Conversión</div>
       <div style="font-size:56px;font-weight:800;line-height:1.1">${n(m.conversion, 1)}</div><div class="nota">kg de MS por kg ganado</div>
       <div class="dos"><div class="caja"><div class="num">${n(m.adpv, 2)}</div><div class="lbl">kg/día</div></div><div class="caja"><div class="num">${n(m.kg_producidos)}</div><div class="lbl">kg producidos</div></div></div></div>
     <div class="card"><h2>Balance</h2>${fila('Al cierre', n(m.kg_cierre) + ' kg')}${fila('+ Salieron', n(m.kg_salidas) + ' kg')}${fila('− Al inicio', n(m.kg_inicio) + ' kg')}${fila('− Entraron', n(m.kg_entradas) + ' kg')}${fila('<b>= Producidos</b>', n(m.kg_producidos) + ' kg', 'color:var(--verde)')}</div>
