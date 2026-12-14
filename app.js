@@ -58,7 +58,7 @@ function error(e) {
 // ---------- login ----------
 function login(msg = '') {
   const ic = (p) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="#B4BAC4" aria-hidden="true"><path d="${p}"/></svg>`;
-  app.innerHTML = `<div class="lg-top"><img src="logo-blanco.png" alt="" width="54" height="73"><div class="lg-marca">Corrales</div><div class="lg-sub">por InsighTs</div></div>
+  app.innerHTML = `<div class="lg-top"><img src="logo-blanco.png" alt="" width="30" height="40"><div class="lg-marca">Corrales</div><div class="lg-sub">por InsighTs</div></div>
   <form class="lg-card" id="f">
     <h1>Bienvenido</h1>
     <label class="l" for="em">Usuario</label>
@@ -74,8 +74,12 @@ function login(msg = '') {
   document.getElementById('ojo').onclick = () => { const p = document.getElementById('pw'); p.type = p.type === 'password' ? 'text' : 'password'; };
   document.getElementById('f').onsubmit = async (ev) => {
     ev.preventDefault();
-    const { error: e } = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
-    if (e) login('Mail o contraseña incorrectos.'); else { location.hash = '#corrales'; render(); }
+    const b = document.querySelector('.lg-btn'); if (b.disabled) return; b.disabled = true; b.textContent = 'Entrando…';
+    try {
+      const { error: e } = await sb.auth.signInWithPassword({ email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value });
+      if (e) return login('Mail o contraseña incorrectos.');
+      if (location.hash === '#corrales') render(); else location.hash = '#corrales';
+    } catch (er) { login('No se pudo conectar. Probá de nuevo.'); }
   };
 }
 
@@ -154,7 +158,7 @@ async function listaCorrales() {
       ${pend.length ? `<button type="button" class="pend" id="irPend"><span class="t" style="background:var(--ambarc);color:var(--ambart)">${pend.length}</span><b style="flex:1;text-align:left">Para poner al día</b>›</button>` : ''}
     </div>
     ${revisar ? `<div class="titulo-sec" id="pend">Para poner al día</div>${revisar}` : ''}
-    <section id="corralesLista" class="modo-${vista()}"><div class="titulo-sec tit-pila">Con animales<span class="vista" role="group" aria-label="Cómo ver los corrales">
+    <div class="ancla-pila"></div><section id="corralesLista" class="modo-${vista()}"><div class="titulo-sec tit-pila">Con animales<span class="vista" role="group" aria-label="Cómo ver los corrales">
       <button type="button" data-v="apilada" aria-label="Apiladas" class="${vista() === 'apilada' ? 'on' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M4 8h16M4 12h16v8H4z"/></svg></button>
       <button type="button" data-v="lista" aria-label="Una debajo de otra" class="${vista() === 'lista' ? 'on' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16v7H4zM4 14h16v6H4z"/></svg></button></span></div>
     ${html}</section>
