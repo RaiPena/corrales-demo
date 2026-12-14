@@ -142,7 +142,14 @@ async function listaCorrales() {
           : `<a class="banda no" href="#corral-${d.corral_id}-medicion"><span>Sin medición</span><b style="color:#1D5FC2">Ver</b></a>`}
     </div>`;
   }).join('');
-  pintar(`${await topLista('c')}<div class="titulo-sec">${n(filas.reduce((a, d) => a + d.cab_insight, 0))} cab · ${filas.length} corrales<small>ganancia últimos 30 días</small></div>${html}`, 'resumenes');
+  // Corrales que quedaron vacíos pero tuvieron comida en los últimos 30 días (ej. ESPERA): se ven aparte, con su historia.
+  const vacios = await q(sb.from('v_corral_dia').select('corral_id,corral,fecha,cab_mixer').gte('fecha', addDias(D, -30)).not('kg_ms', 'is', null).order('fecha', { ascending: false }));
+  const vistos = new Set(filas.map((f) => f.corral_id)); const ult = {};
+  vacios.forEach((v) => { if (!vistos.has(v.corral_id) && !ult[v.corral_id]) ult[v.corral_id] = v; });
+  const htmlVacios = Object.values(ult).map((v) => `<a class="card" href="#corral-${v.corral_id}-comida" style="display:flex;justify-content:space-between;align-items:center;opacity:.8">
+      <span><b>${esc(v.corral)}</b><div class="nota">Vacío · última comida ${dm(v.fecha)} (${n(v.cab_mixer)} cab)</div></span><b style="color:#1D5FC2">Ver historia</b></a>`).join('');
+  pintar(`${await topLista('c')}<div class="titulo-sec">${n(filas.reduce((a, d) => a + d.cab_insight, 0))} cab · ${filas.length} corrales<small>ganancia últimos 30 días</small></div>${html}
+    ${htmlVacios ? `<div class="titulo-sec">Corrales vacíos<small>últimos 30 días</small></div>${htmlVacios}` : ''}`, 'resumenes');
 }
 
 // ---------- detalle de corral ----------
