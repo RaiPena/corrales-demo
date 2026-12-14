@@ -33,31 +33,32 @@ async function corrales() {
 }
 const usoTxt = { engorde: 'Engorde', recria: 'Recría', suplementacion: 'Suplementación' };
 
-function nav(activo) {
+function nav() {
+  const h = location.hash.slice(1); const on = h.startsWith('tropas') ? 't' : h.startsWith('mixer') ? 'm' : 'c';
   const i = (p) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
   return `<nav class="nav" aria-label="Secciones">
-    <a href="#inicio" class="${activo === 'inicio' ? 'on' : ''}">${i('M4 10l8-6 8 6v10h-5v-6H9v6H4z')}Inicio</a>
-    <a href="#resumenes" class="${activo === 'resumenes' ? 'on' : ''}">${i('M4 20h16M7 16v-5M12 16V6M17 16v-8')}Resúmenes</a>
-    <span class="off" aria-disabled="true" style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#5B6576">${i('M12 3v3M8 21l4-15 4 15M9 13h6M10 9h4')}Manga</span>
+    <a href="#corrales" class="${on === 'c' ? 'on' : ''}">${i('M3 20V9l9-5 9 5v11M3 14h18M8 20v-6M16 20v-6')}Corrales</a>
+    <a href="#tropas" class="${on === 't' ? 'on' : ''}">${i('M7 10a3 3 0 100-6 3 3 0 000 6zM17 10a3 3 0 100-6 3 3 0 000 6zM2 20v-2a5 5 0 0110 0v2M12 20v-2a5 5 0 0110 0v2')}Tropas</a>
+    <a href="#mixer" class="${on === 'm' ? 'on' : ''}">${i('M3 16h13l3-6h2M3 16V9h10v7M6 19a2 2 0 100-4 2 2 0 000 4zM15 19a2 2 0 100-4 2 2 0 000 4z')}Mixer</a>
     <button type="button" id="salir">${i('M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10')}Salir</button>
   </nav>`;
 }
 function pintar(html, activo) {
-  app.innerHTML = html + nav(activo);
+  app.innerHTML = html + nav();
   const s = document.getElementById('salir');
   if (s) s.onclick = async () => { await sb.auth.signOut(); location.hash = ''; render(); };
   window.scrollTo(0, 0);
 }
 function error(e) {
   console.error(e);
-  app.innerHTML = `<div class="top"><div class="fila">${volver('#inicio')}<h1>No se pudo cargar</h1></div></div>
+  app.innerHTML = `<div class="top"><div class="fila">${volver('#corrales')}<h1>No se pudo cargar</h1></div></div>
     <div class="msg err">${esc(e.message || e)}</div>` + nav('');
 }
 
 // ---------- login ----------
 function login(msg = '') {
   app.innerHTML = `<form class="login" id="f">
-    <h1>Corrales</h1><p>Insights + Mixer One · SF - Prueba Rai</p>
+    <h1>Corrales</h1><p>Mixer One + Insights · SF - Prueba Rai</p>
     <div class="campo"><label class="l" for="em">Mail</label><input class="inp" id="em" type="email" autocomplete="username" required></div>
     <div class="campo"><label class="l" for="pw">Contraseña</label><input class="inp" id="pw" type="password" autocomplete="current-password" required></div>
     ${msg ? `<div class="msg err" style="margin:0 0 14px">${esc(msg)}</div>` : ''}
@@ -66,58 +67,13 @@ function login(msg = '') {
   document.getElementById('f').onsubmit = async (ev) => {
     ev.preventDefault();
     const { error: e } = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
-    if (e) login('Mail o contraseña incorrectos.'); else { location.hash = '#inicio'; render(); }
+    if (e) login('Mail o contraseña incorrectos.'); else { location.hash = '#corrales'; render(); }
   };
 }
 
-// ---------- Inicio ----------
-async function inicio() {
-  const [ctrl, sync] = await Promise.all([q(sb.from('v_control_cabezas').select('*').order('corral')), q(sb.from('v_estado_sync').select('*'))]);
-  const tmx = ctrl.reduce((a, r) => a + (r.cab_mixer || 0), 0), tin = ctrl.reduce((a, r) => a + (r.cab_insight || 0), 0);
-  const ok = ctrl.every((r) => r.diferencia === 0);
-  const horas = (t) => (t ? (Date.now() - new Date(t)) / 36e5 : 999);
-  const malSync = sync.filter((s) => !s.ultima_salio_bien || horas(s.ultima_ok) > 36);
-  pintar(`<div class="top"><div class="fila"><div style="flex:1"><h1>SF - Prueba Rai</h1><div class="sub">Insights · Corrales</div></div></div></div>
-    <a class="card" href="#corrales" style="display:block;border:2px solid ${ok ? 'var(--verdeb)' : 'var(--rojob)'}">
-      <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:15px">Cabezas en corrales</h2>
-      <span class="chip ${ok ? 'c-normal' : 'c-revisar'}">${ok ? 'COINCIDE' : 'NO COINCIDE'}</span></div>
-      <div class="dos"><div class="caja"><div class="lbl">Mixer One</div><div class="num">${n(tmx)}</div></div><div class="caja"><div class="lbl">Insights</div><div class="num">${n(tin)}</div></div></div>
-      ${ctrl.map((r) => `<div class="fila-lista" style="font-size:14px"><b>${esc(r.corral)}</b><span class="der"><span style="color:var(--sub)">${n(r.cab_mixer)} · ${n(r.cab_insight)}</span>
-        <b style="margin-left:8px;color:${r.diferencia === 0 ? 'var(--verde)' : 'var(--rojo)'}">${r.diferencia === 0 ? '✓' : (r.diferencia > 0 ? '+' : '−') + n(Math.abs(r.diferencia))}</b></span></div>`).join('')}
-      <div class="nota" style="margin-top:6px">Mixer One · Insights — al ${dm(ctrl[0]?.al)}</div>
-    </a>
-    <div class="card" style="display:flex;align-items:center;gap:12px">
-      <div class="dot" style="width:16px;height:16px;border-radius:8px;background:${malSync.length ? '#DC2626' : '#16A34A'}"></div>
-      <div><b>${malSync.length ? 'Revisar sincronización' : 'Todo sincronizado'}</b>
-      <div class="nota">${sync.map((s) => `${esc(s.fuente)}: ${s.ultima_salio_bien ? 'ok' : 'con error'} · ${s.ultima_ok ? new Date(s.ultima_ok).toLocaleDateString('es-AR') : 'nunca'}`).join(' · ')}</div></div>
-    </div>
-    <div class="titulo-sec">Nuevo Evento</div>
-    <div class="cont"><a class="card" href="#mov" style="margin:0;display:flex;align-items:center;gap:14px">
-      <div style="width:56px;height:56px;border-radius:16px;background:#D3E4FB;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M3 14h18M8 20v-6M16 20v-6"/></svg></div>
-      <div><b>Cambio de corral</b><div class="nota">Ingreso, cambio o egreso, por caravana</div></div></a></div>
-    <div class="msg info">Muerte, parto, tratamiento y el resto de los eventos se cargan en la app de Insights.</div>`, 'inicio');
-}
-
-// ---------- Resúmenes ----------
-async function resumenes() {
-  const ctrl = await q(sb.from('v_control_cabezas').select('cab_insight'));
-  const tot = ctrl.reduce((a, r) => a + (r.cab_insight || 0), 0);
-  const tarjeta = (href, bg, fg, path, t, s, extra = '') => `<${href ? `a href="${href}"` : 'div aria-disabled="true"'} class="card" style="margin:0;display:flex;flex-direction:column;gap:10px;min-height:140px;${href ? '' : 'opacity:.55'}">
-    <div style="width:52px;height:52px;border-radius:14px;background:${bg};display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></div>
-    <div style="flex:1"><b>${t}</b><div class="nota">${s}</div></div>${extra}</${href ? 'a' : 'div'}>`;
-  pintar(`<div class="top"><h1 style="font-size:26px;font-weight:800">Resúmenes</h1><div class="sub">SF - Prueba Rai</div></div>
-    <div class="titulo-sec" style="font-size:13px;color:var(--sub);letter-spacing:.04em">ANIMALES</div>
-    <div class="cont" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-      ${tarjeta('', '#E3EEFD', '#1E88F5', 'M11 5c-4 0-6 3-6 7s2 7 6 7zM13 5c4 0 6 3 6 7s-2 7-6 7z', 'Animales', 'En la app de Insights').replace('class="card" style="margin:0;', 'class="card" style="grid-column:span 2;margin:0;')}
-      ${tarjeta('#corrales', '#D3E4FB', '#1565C0', 'M3 20V9l9-5 9 5v11M3 14h18M8 20v-6M16 20v-6', 'Corrales', `${n(tot)} cab · comida, ganancia, tropas y mixer`, '<div style="font-size:13px;font-weight:600;color:#1E7FE0">Ver resumen ›</div>')}
-      ${tarjeta('', '#CDEFEA', '#12806F', 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', 'Lotes', 'En la app de Insights')}
-    </div>`, 'resumenes');
-}
-
 // ---------- barra Corrales · Tropas · Mixer ----------
-const barra = (on) => `<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-  <a href="#corrales" class="${on === 'c' ? 'on' : ''}">Corrales</a><a href="#tropas" class="${on === 't' ? 'on' : ''}">Tropas</a><a href="#mixer" class="${on === 'm' ? 'on' : ''}">Mixer</a></div>`;
-const topLista = async (on) => `<div class="top"><div class="fila">${volver('#resumenes', 'Volver a Resúmenes')}<div><h1>Corrales</h1><div class="sub">Mixer One + Insights · al ${dm(await ref())}</div></div></div>${barra(on)}</div>`;
+const topLista = async (on) => `<div class="top"><h1 style="font-size:24px;font-weight:800">${on === 't' ? 'Tropas' : on === 'm' ? 'Mixer' : 'Corrales'}</h1>
+  <div class="sub">SF - Prueba Rai · datos al ${dm(await ref())}</div></div>`;
 
 // ---------- Corrales ----------
 async function listaCorrales() {
@@ -149,7 +105,23 @@ async function listaCorrales() {
   const htmlVacios = activos.filter((c) => !vistos.has(c.id)).map((c) => { const v = vacios.find((x) => x.corral_id === c.id);
     return `<a class="card" href="#corral-${c.id}-comida" style="display:flex;justify-content:space-between;align-items:center;border:2px dashed #C3D2E8;background:#F7F9FC">
       <span><b>${esc(c.nombre)}</b><div class="nota">Vacío${v ? ` · última comida ${dm(v.fecha)} (${n(v.cab_mixer)} cab)` : ' · sin comida registrada'}</div></span><span class="chip" style="background:#E3E7EE;color:#5B6576">VACÍO</span></a>`; }).join('');
-  pintar(`${await topLista('c')}<div class="titulo-sec">${n(filas.reduce((a, d) => a + d.cab_insight, 0))} cab · ${filas.length} con animales<small>ganancia últimos 30 días</small></div>${html}
+  const [sync, pend] = await Promise.all([q(sb.from('v_estado_sync').select('*')), q(sb.from('v_pendientes').select('*'))]);
+  const horas = (t) => (t ? (Date.now() - new Date(t)) / 36e5 : 999);
+  const malSync = sync.filter((x) => !x.ultima_salio_bien || horas(x.ultima_ok) > (x.fuente === 'Mixer One' ? 8 : 36));
+  const estado = `<div class="card" style="display:flex;align-items:center;gap:12px">
+      <span class="dot" style="width:16px;height:16px;border-radius:8px;background:${malSync.length || pend.length ? '#DC2626' : '#16A34A'}"></span>
+      <span style="flex:1"><b>${malSync.length ? 'Revisar sincronización' : pend.length ? `${pend.length} ${pend.length === 1 ? 'cosa' : 'cosas'} para poner al día` : 'Todo al día'}</b>
+      <div class="nota">${sync.map((x) => `${esc(x.fuente)} ${x.ultima_salio_bien ? '✓' : '✗'} ${x.ultima_ok ? new Date(x.ultima_ok).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}`).join(' · ')}</div></span></div>`;
+  const revisar = pend.map((p) => p.tipo === 'nombre'
+    ? `<a class="card" href="#asignar-${encodeURIComponent(p.clave)}" style="display:block;border:2px solid var(--ambarb);background:var(--ambarc)">
+        <b>Nombre nuevo en Mixer One: ${esc(p.corral)}</b><div class="nota">${n(p.cab_mixer)} cab · desde ${dm(p.desde)}. ¿Es un corral que ya existe con otro nombre, o uno nuevo?</div>
+        <div style="margin-top:8px;font-weight:700;color:#1D5FC2">Resolver ›</div></a>`
+    : `<a class="card" href="#mov-${p.corral_id}" style="display:block;border:2px solid var(--rojob);background:var(--rojoc)">
+        <b>${esc(p.corral)}: no coinciden las cabezas</b><div class="nota">Mixer One ${n(p.cab_mixer)} · app ${n(p.cab_app)} (al ${dm(p.desde)}). Cargá el movimiento que falta.</div>
+        <div style="margin-top:8px;font-weight:700;color:#1D5FC2">Cargar cambio de corral ›</div></a>`).join('');
+  pintar(`${await topLista('c')}${estado}${revisar ? `<div class="titulo-sec">Para poner al día</div>${revisar}` : ''}
+    <div class="cont" style="margin-top:14px"><a class="btn p" href="#mov">Cambio de corral</a></div>
+    <div class="titulo-sec">${n(filas.reduce((a, d) => a + d.cab_insight, 0))} cab · ${filas.length} con animales<small>ganancia últimos 30 días</small></div>${html}
     ${htmlVacios ? `<div class="titulo-sec">Vacíos</div>${htmlVacios}` : ''}`, 'resumenes');
 }
 
@@ -425,13 +397,13 @@ async function mixer() {
 }
 
 // ---------- Cambio de corral (carga) ----------
-async function movimiento() {
+async function movimiento(desdeId = null) {
   const cs = (await corrales()).filter((c) => c.activo); const hoyLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   let tipo = 'cambio';
   const pinta = (msg = '', okmsg = '') => {
     const opts = (sel) => cs.map((c) => `<option value="${c.id}" ${sel == c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
-    const prev = { d: document.getElementById('desde')?.value, h: document.getElementById('hacia')?.value, f: document.getElementById('fecha')?.value, c: document.getElementById('car')?.value };
-    pintar(`<div class="top"><div class="fila">${volver('#inicio', 'Cerrar')}<h1>Cambio de corral</h1></div>
+    const prev = { d: document.getElementById('desde')?.value || desdeId, h: document.getElementById('hacia')?.value, f: document.getElementById('fecha')?.value, c: document.getElementById('car')?.value };
+    pintar(`<div class="top"><div class="fila">${volver('#corrales', 'Cerrar')}<h1>Cambio de corral</h1></div>
         <div class="seg" role="group" aria-label="Tipo de movimiento" style="grid-template-columns:repeat(3,minmax(0,1fr))">
           ${['ingreso', 'cambio', 'egreso'].map((t) => `<button type="button" data-tipo="${t}" class="${t === tipo ? 'on' : ''}" aria-pressed="${t === tipo}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
       <form id="fm">
@@ -441,7 +413,11 @@ async function movimiento() {
       <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Caravanas</h2><b id="cuenta" style="font-size:22px;color:var(--azul)">0</b></div>
         <label class="l" for="car" style="margin-top:10px">Leé o tipeá, separadas por espacio o renglón</label>
         <textarea class="inp" id="car" placeholder="RP0533 RP0534 …">${esc(prev.c || '')}</textarea>
-        ${tipo !== 'ingreso' ? '<button class="btn s" type="button" id="todo" style="margin-top:12px">Todo el corral</button>' : ''}</div>
+        <div style="display:grid;grid-template-columns:${tipo !== 'ingreso' ? '1fr 1fr' : '1fr'};gap:10px;margin-top:12px">
+          ${tipo !== 'ingreso' ? '<button class="btn s" type="button" id="todo">Todo el corral</button>' : ''}
+          <label class="btn s" for="xls" style="cursor:pointer">Subir Excel</label></div>
+        <input id="xls" type="file" accept=".xlsx,.xls,.csv,.txt" style="position:absolute;width:1px;height:1px;opacity:0">
+        <div class="nota" style="margin-top:8px">El Excel puede ser el mismo de la manga: se toma la columna "Caravana" (o la primera).</div></div>
       ${tipo === 'egreso' ? '<div class="msg info">Ventas, muertes y faenas entran solas desde Insights. Acá cargá solo la vuelta a pastura.</div>' : ''}
       ${msg ? `<div class="msg err">${esc(msg)}</div>` : ''}${okmsg ? `<div class="msg ok">${esc(okmsg)}</div>` : ''}
       <div class="pie"><button class="btn p" type="submit">Guardar ${tipo}</button></div></form>`, 'inicio');
@@ -453,6 +429,18 @@ async function movimiento() {
       const f = document.getElementById('fecha').value; const d = document.getElementById('desde').value;
       const xs = await q(sb.from('mv_animal_dia').select('visual_tag').eq('corral_id', d).eq('fecha', f));
       car.value = xs.map((x) => x.visual_tag).sort().join(' '); cuenta();
+    };
+    document.getElementById('xls').onchange = async (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      try {
+        let filas;
+        if (/\.(csv|txt)$/i.test(f.name)) filas = (await f.text()).split(/\r?\n/).map((l) => l.split(/[;,\t]/));
+        else { const X = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm'); const wb = X.read(await f.arrayBuffer()); filas = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false }); }
+        const cab = (filas[0] || []).map((c) => String(c ?? '').toLowerCase()); let col = cab.findIndex((c) => c.includes('caravana'));
+        const datos = col >= 0 ? filas.slice(1) : filas; if (col < 0) col = 0;
+        const cars = datos.map((r) => String(r[col] ?? '').trim()).filter(Boolean);
+        car.value = [...new Set([...lista(), ...cars])].join(' '); cuenta();
+      } catch (e) { pinta('No se pudo leer el archivo: ' + e.message); }
     };
     document.getElementById('fm').onsubmit = async (ev) => {
       ev.preventDefault();
@@ -468,25 +456,54 @@ async function movimiento() {
   pinta();
 }
 
+// ---------- Asignar un nombre nuevo de Mixer One ----------
+async function asignar(nombre) {
+  const cs = (await corrales()).filter((c) => c.activo); let sel = null;
+  const info = (await q(sb.from('v_pendientes').select('*').eq('tipo', 'nombre').eq('clave', nombre)))[0];
+  const pinta = (msg = '') => {
+    pintar(`<div class="top"><div class="fila">${volver('#corrales')}<div><div class="sub">Nombre nuevo en Mixer One</div><h1>${esc(nombre)}</h1></div></div></div>
+      ${info ? `<div class="msg info">${n(info.cab_mixer)} cabezas · con comida desde ${dm(info.desde)}</div>` : ''}
+      <div class="titulo-sec">¿Qué es ${esc(nombre)}?</div>
+      <div class="cont" role="radiogroup">
+        ${cs.map((c) => `<button type="button" role="radio" aria-checked="${sel == c.id}" class="opc ${sel == c.id ? 'on' : ''}" data-c="${c.id}"><span class="radio"></span>
+          <span><b>Es ${esc(c.nombre)} con otro nombre</b><div class="nota">Mismo corral físico, le cambiaron el nombre</div></span></button>`).join('')}
+        <button type="button" role="radio" aria-checked="${sel === 'nuevo'}" class="opc ${sel === 'nuevo' ? 'on' : ''}" data-c="nuevo"><span class="radio"></span>
+          <span><b>Es un corral nuevo</b><div class="nota">Se crea "${esc(nombre)}"</div></span></button>
+        ${sel === 'nuevo' ? `<label class="l" for="uso" style="margin-top:12px">Uso</label><select class="inp" id="uso"><option value="engorde">Engorde</option><option value="recria">Recría</option><option value="suplementacion">Suplementación</option></select>` : ''}
+      </div>
+      ${msg ? `<div class="msg err">${esc(msg)}</div>` : ''}
+      <div class="msg info">Si además entraron o salieron animales, cargalo después en Cambio de corral.</div>
+      <div class="pie"><button class="btn p" id="ok" type="button" ${sel ? '' : 'disabled'}>Guardar</button></div>`);
+    document.querySelectorAll('.opc').forEach((b) => (b.onclick = () => { sel = b.dataset.c === 'nuevo' ? 'nuevo' : Number(b.dataset.c); pinta(); }));
+    document.getElementById('ok').onclick = async () => {
+      try {
+        await q(sb.rpc('asignar_nombre_mixer', { p_nombre: nombre, p_corral: sel === 'nuevo' ? null : sel, p_uso: document.getElementById('uso')?.value || 'engorde', p_renombrar: true }));
+        CORRALES = null; location.hash = '#corrales';
+      } catch (e) { pinta(e.message); }
+    };
+  };
+  pinta();
+}
+
 // ---------- ruteo ----------
 async function render() {
   const { data } = await sb.auth.getSession();
   if (!data.session) return login();
-  const h = location.hash.slice(1) || 'inicio';
+  const h = location.hash.slice(1) || 'corrales';
   try {
     let m;
-    if (h === 'inicio') await inicio();
-    else if (h === 'resumenes') await resumenes();
-    else if (h === 'corrales') await listaCorrales();
+    if (['inicio', 'resumenes', 'corrales'].includes(h)) await listaCorrales();
     else if (h === 'tropas') await tropas();
     else if (h === 'mixer') await mixer();
     else if (h === 'mov') await movimiento();
+    else if ((m = h.match(/^mov-(\d+)$/))) await movimiento(m[1]);
+    else if ((m = h.match(/^asignar-(.+)$/))) await asignar(decodeURIComponent(m[1]));
     else if ((m = h.match(/^corral-(\d+)-(comida|animales|medicion)$/))) await ({ comida: corralComida, animales: corralAnimales, medicion: corralMedicion })[m[2]](m[1]);
     else if ((m = h.match(/^animal-(.+)$/))) await animal(m[1]);
     else if ((m = h.match(/^iniciar-(\d+)$/))) await elegirPesada({ id: m[1] });
     else if ((m = h.match(/^cerrar-(\d+)$/))) { const med = (await q(sb.from('medicion_corral').select('*').eq('id', m[1])))[0]; await elegirPesada({ id: med.corral_id, med }); }
     else if ((m = h.match(/^resultado-(\d+)$/))) await resultado(m[1]);
-    else await inicio();
+    else await listaCorrales();
   } catch (e) { error(e); }
 }
 window.addEventListener('hashchange', render);
