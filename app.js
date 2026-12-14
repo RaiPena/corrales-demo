@@ -76,6 +76,8 @@ const topLista = async (on, extra = '') => `<div class="top"><h1 style="font-siz
   <div class="sub">SF - Prueba Rai · datos al ${dm(await ref())}</div>${extra}</div>`;
 
 // ---------- Corrales ----------
+let VISTA = 'apilada';
+const vista = () => { try { return localStorage.getItem('vistaCorrales') || VISTA; } catch (e) { return VISTA; } };
 async function listaCorrales() {
   const D = await ref();
   const [sem, dia, res, med] = await Promise.all([
@@ -134,8 +136,16 @@ async function listaCorrales() {
       ${pend.length ? `<button type="button" class="pend" id="irPend"><span class="t" style="background:var(--ambarc);color:var(--ambart)">${pend.length}</span><b style="flex:1;text-align:left">Para poner al día</b>›</button>` : ''}
     </div>
     ${revisar ? `<div class="titulo-sec" id="pend">Para poner al día</div>${revisar}` : ''}
-    <div class="titulo-sec">Con animales<small>ganancia últimos 30 días</small></div>${html}
+    <div class="titulo-sec">Con animales<span class="vista" role="group" aria-label="Cómo ver los corrales">
+      <button type="button" data-v="apilada" aria-label="Apiladas" class="${vista() === 'apilada' ? 'on' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M4 8h16M4 12h16v8H4z"/></svg></button>
+      <button type="button" data-v="lista" aria-label="Una debajo de otra" class="${vista() === 'lista' ? 'on' : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16v7H4zM4 14h16v6H4z"/></svg></button></span></div>
+    <div id="corralesLista" class="modo-${vista()}">${html}</div>
     ${htmlVacios ? `<div class="titulo-sec">Vacíos</div>${htmlVacios}` : ''}`, 'resumenes');
+  document.querySelectorAll('.vista button').forEach((b) => (b.onclick = () => {
+    try { localStorage.setItem('vistaCorrales', b.dataset.v); } catch (e) { VISTA = b.dataset.v; }
+    document.getElementById('corralesLista').className = 'modo-' + vista();
+    document.querySelectorAll('.vista button').forEach((x) => x.classList.toggle('on', x.dataset.v === vista()));
+  }));
   document.getElementById('verSync').onclick = () => { const x = document.getElementById('detSync'); x.hidden = !x.hidden; };
   const ip = document.getElementById('irPend'); if (ip) ip.onclick = () => document.getElementById('pend').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

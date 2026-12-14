@@ -136,3 +136,7 @@ textarea.inp{height:110px;padding:12px 14px;font-weight:500;resize:vertical}
 .pila .in{padding:20px 20px 18px}
 .pila .nom{font-size:20px}
 .pila .dos{margin-top:14px}.pila .caja{padding:14px}.pila .num{font-size:30px}
+.vista{display:inline-flex;gap:2px;background:#E1E7F0;border-radius:10px;padding:3px}
+.vista button{width:36px;height:30px;border:0;border-radius:8px;background:none;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vista .on{background:#fff;color:var(--azul2);box-shadow:0 1px 3px rgba(27,34,51,.15)}
+.modo-lista .pila{position:static;box-shadow:none}
