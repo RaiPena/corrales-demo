@@ -122,10 +122,17 @@ textarea.inp{height:110px;padding:12px 14px;font-weight:500;resize:vertical}
 .hero{position:relative;z-index:1;margin-top:-62px;box-shadow:0 8px 28px rgba(30,60,110,.12);padding:20px 22px 8px}
 .hero-tot{display:flex;align-items:center;padding-bottom:16px;border-bottom:1px solid #DCE2EC}
 .hero-num{font-size:46px;font-weight:800;line-height:1.05;letter-spacing:-1px;margin-top:4px}
-.acc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 0;border-bottom:1px solid #DCE2EC}
-.acc a{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500;text-align:center;color:var(--ink)}
-.t{width:60px;height:60px;border-radius:18px;background:#F1F5FB;color:#7FA6DE;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:16px 0 12px}
+.acc a,.acc button{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;line-height:1.25;font-weight:500;text-align:center;color:var(--ink)}
+.t{width:56px;height:56px;border-radius:18px;background:#F1F5FB;color:#7FA6DE;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .t.on{background:var(--azulc);color:var(--azul2)}
 .sinc,.pend{display:flex;align-items:center;gap:16px;padding:14px 0}
 .pend{width:100%;background:none;border:0;border-top:1px solid #DCE2EC;cursor:pointer;font-size:16px;color:var(--ink)}
 .pend .t{width:44px;height:44px;border-radius:14px;font-weight:800;font-size:18px}
+
+/* Corrales grandes que se apilan al bajar (estilo Mercado Pago) */
+.pila{position:sticky;box-shadow:0 -6px 18px rgba(27,34,51,.10)}
+.e-NORMAL.pila{background:#ECFBF1}.e-IRREGULAR.pila{background:#FFF6DC}.e-REVISAR.pila{background:#FDECEC}
+.pila .in{padding:20px 20px 18px}
+.pila .nom{font-size:20px}
+.pila .dos{margin-top:14px}.pila .caja{padding:14px}.pila .num{font-size:30px}

@@ -85,11 +85,11 @@ async function listaCorrales() {
     q(sb.from('medicion_corral').select('id,corral_id,inicio').eq('estado', 'activa')),
   ]);
   const filas = dia.filter((d) => d.cab_insight > 0).sort((a, b) => a.corral.localeCompare(b.corral));
-  const html = filas.map((d) => {
+  const html = filas.map((d, i) => {
     const s = sem.find((x) => x.corral_id === d.corral_id) || {}; const r = res.find((x) => x.grupo === d.corral) || {};
     const m = med.find((x) => x.corral_id === d.corral_id); const e = s.estado || 'NORMAL';
     const dias = m ? difDias(m.inicio, D) : 0;
-    return `<div class="corral e-${e}"><a class="in" href="#corral-${d.corral_id}-comida">
+    return `<div class="corral pila e-${e}" style="top:calc(env(safe-area-inset-top) + ${10 + i * 56}px);z-index:${2 + i}"><a class="in" href="#corral-${d.corral_id}-comida">
       <div class="cab"><div class="nom"><span class="dot" style="background:${colorEstado[e]}"></span>${esc(d.corral)}</div>${estadoChip(e)}</div>
       <div class="nota" style="margin-top:6px">${esc((d.receta || '').split(',')[0] || usoTxt[d.uso] || '')} · ${n(d.cab_insight)} cab</div>
       <div class="dos"><div class="caja" style="background:rgba(255,255,255,.75)"><span class="num">${n(d.kg_ms_cab, 1)}</span> <span class="lbl">kg MS/cab</span></div>
@@ -127,16 +127,16 @@ async function listaCorrales() {
         <a href="#mov"><span class="t on">${ico('M4 8h13l-3-3M20 16H7l3 3')}</span>Cambio de corral</a>
         <a href="#historial"><span class="t">${ico('M12 7v5l3 2M21 12a9 9 0 11-3-6.7M21 4v5h-5')}</span>Movimientos</a>
         <a href="#historial-conv"><span class="t">${ico('M4 20h16M7 16v-5M12 16V6M17 16v-8')}</span>Conversiones</a>
+        <button type="button" id="verSync"><span class="t" style="background:${malSync.length ? 'var(--rojoc)' : 'var(--verdec)'};color:${malSync.length ? '#DC2626' : '#2E9E4F'}">${malSync.length
+          ? ico('M12 8v5M12 16.5v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z') : ico('M7 12.5l3.2 3.2L17 9M21 12a9 9 0 11-18 0 9 9 0 0118 0z')}</span>${malSync.length ? 'Sin sincronizar' : 'Sincronizado'}</button>
       </div>
-      <div class="sinc"><span class="t" style="background:${malSync.length ? 'var(--rojoc)' : 'var(--verdec)'}">${malSync.length
-        ? '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#EF4444"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>'
-        : '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4CAF50"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</span>
-        <span style="flex:1"><b style="font-size:17px">${malSync.length ? 'Revisar sincronización' : 'Todo sincronizado'}</b><div class="nota">Mixer One ${ult('Mixer One')} · Insights ${ult('Insights')}</div></span></div>
+      <div id="detSync" class="nota" hidden style="padding:0 0 12px;text-align:center">Mixer One ${ult('Mixer One')} · Insights ${ult('Insights')}</div>
       ${pend.length ? `<button type="button" class="pend" id="irPend"><span class="t" style="background:var(--ambarc);color:var(--ambart)">${pend.length}</span><b style="flex:1;text-align:left">Para poner al día</b>›</button>` : ''}
     </div>
     ${revisar ? `<div class="titulo-sec" id="pend">Para poner al día</div>${revisar}` : ''}
     <div class="titulo-sec">Con animales<small>ganancia últimos 30 días</small></div>${html}
     ${htmlVacios ? `<div class="titulo-sec">Vacíos</div>${htmlVacios}` : ''}`, 'resumenes');
+  document.getElementById('verSync').onclick = () => { const x = document.getElementById('detSync'); x.hidden = !x.hidden; };
   const ip = document.getElementById('irPend'); if (ip) ip.onclick = () => document.getElementById('pend').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 const porQue = (s) => s.dia_sin_comida ? 'Un día sin comida' : s.cabezas_distintas ? `Cabezas: Mixer ${n(s.cab_mixer)} · app ${n(s.cab_insight)}`
