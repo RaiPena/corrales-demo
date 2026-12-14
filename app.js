@@ -38,7 +38,7 @@ function nav() {
   const i = (p) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
   return `<nav class="nav" aria-label="Secciones">
     <a href="#corrales" class="${on === 'c' ? 'on' : ''}">${i('M6 20.5V7l2-2.5L10 7v13.5M14 20.5V7l2-2.5L18 7v13.5M2.5 10H6M10 10h4M18 10h3.5M2.5 15.5H6M10 15.5h4M18 15.5h3.5')}Corrales</a>
-    <a href="#tropas" class="${on === 't' ? 'on' : ''}">${i('M8 7.5h8a1.5 1.5 0 011.5 1.5v4.2c0 1.6-.6 2.9-1.7 3.9L14.5 18.5h-5l-1.3-1.4c-1.1-1-1.7-2.3-1.7-3.9V9A1.5 1.5 0 018 7.5zM6.5 9C4.2 9 3 7.4 3 5M17.5 9C19.8 9 21 7.4 21 5M6.5 10.5H4M17.5 10.5H20M10 12h.01M14 12h.01M10.3 18.5c0 1 .8 1.7 1.7 1.7s1.7-.7 1.7-1.7')}Tropas</a>
+    <a href="#tropas" class="${on === 't' ? 'on' : ''}">${i('M13 3.5a2 2 0 012 2c0 2.2 1.6 3.4 3.3 4.4.4.2.7.7.7 1.2V19a1 1 0 01-1 1h-10a1 1 0 01-1-1v-7.9c0-.5.3-1 .7-1.2C9.4 8.9 11 7.7 11 5.5a2 2 0 012-2zM13 6h.01M10 17v-2.5M13 17v-4M16 17v-3M6.5 7.5C5 8.5 3.5 9.4 3.5 11v7a1 1 0 001 1H6')}Tropas</a>
     <a href="#mixer" class="${on === 'm' ? 'on' : ''}">${i('M2.5 8.5h13l-1 7.5h-11zM15.5 11h3l2.5 3v2h-6.5M5 11.5l1.5 1.5 1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5M7.5 18.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM18.5 18.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z')}Mixer</a>
     <button type="button" id="salir">${i('M14 4h4.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H14M9.5 8 5.5 12l4 4M5.5 12H15')}Salir</button>
   </nav>`;
@@ -103,7 +103,7 @@ async function listaCorrales() {
     const s = sem.find((x) => x.corral_id === d.corral_id) || {}; const r = res.find((x) => x.grupo === d.corral) || {};
     const m = med.find((x) => x.corral_id === d.corral_id); const e = s.estado || 'NORMAL';
     const dias = m ? difDias(m.inicio, D) : 0;
-    return `<div class="corral pila e-${e}" style="--k:${i};top:calc(env(safe-area-inset-top) + ${58 + i * 56}px);z-index:${2 + i}"><a class="in" href="#corral-${d.corral_id}-comida">
+    return `<div class="corral pila e-${e}" style="--k:${i};top:calc(env(safe-area-inset-top) + ${50 + i * 46}px);z-index:${2 + i}"><a class="in" href="#corral-${d.corral_id}-comida">
       <div class="cab"><div class="nom"><span class="dot" style="background:${colorEstado[e]}"></span>${esc(d.corral)}</div>${estadoChip(e)}</div>
       <div class="nota" style="margin-top:6px">${esc((d.receta || '').split(',')[0] || usoTxt[d.uso] || '')} · ${n(d.cab_insight)} cab</div>
       <div class="dos"><div class="caja" style="background:rgba(255,255,255,.75)"><span class="num">${n(d.kg_ms_cab, 1)}</span> <span class="lbl">kg MS/cab</span></div>
@@ -137,11 +137,11 @@ async function listaCorrales() {
   const spark = vals.length > 1 ? (() => { const lo = Math.min(...vals), hi = Math.max(...vals), W = 120, H = 40, r = hi - lo || 1;
     const pts = vals.map((v, k) => [k / (vals.length - 1) * W, H - 4 - (v - lo) / r * (H - 8)]);
     const d = pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
-    return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E88F5" stop-opacity=".25"/><stop offset="1" stop-color="#1E88F5" stop-opacity="0"/></linearGradient></defs>
+    return `<svg class="spark" width="${W * .8}" height="${H * .8}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E88F5" stop-opacity=".25"/><stop offset="1" stop-color="#1E88F5" stop-opacity="0"/></linearGradient></defs>
       <path d="${d}L${W} ${H}L0 ${H}Z" fill="url(#sg)"/><path d="${d}" fill="none" stroke="#1E88F5" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${pts.at(-1)[0] - 1}" cy="${pts.at(-1)[1]}" r="3.5" fill="#1E88F5" stroke="#fff" stroke-width="2"/></svg>`; })() : ''; const nVac = activos.filter((c) => !vistos.has(c.id)).length;
   const ult = (f) => { const x = sync.find((y) => y.fuente === f); return x?.ultima_ok ? new Date(x.ultima_ok).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; };
-  const ico = (p) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
-  pintar(`<div class="top alto"><h1 style="font-size:24px;font-weight:800">Corrales</h1><div class="sub">SF - Prueba Rai · datos al ${dm(D)}</div></div>
+  const ico = (p) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+  pintar(`<div class="top alto"><h1 class="tit-grande">Corrales</h1><div class="sub">SF - Prueba Rai · datos al ${dm(D)}</div></div>
     <div class="card hero">
       <a href="#historial" class="hero-tot"><span style="flex:1"><div class="lbl" style="font-size:15px">Total de animales</div>
         <div class="hero-num" data-cuenta="${totCab}">${n(totCab)}</div><div class="nota">en ${filas.length} corrales${nVac ? ` · ${nVac} vacío${nVac > 1 ? 's' : ''}` : ''}</div></span>

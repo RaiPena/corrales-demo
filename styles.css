@@ -3,7 +3,7 @@
 --verde:#15803D;--verdec:#ECFDF3;--verdeb:#22C55E;--ambar:#FBBF24;--ambarc:#FFF7E0;--ambarb:#F59E0B;--ambart:#7A4A00;
 --rojo:#C62828;--rojoc:#FEECEC;--rojob:#EF4444}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -18,7 +18,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top h1{margin:0;font-size:21px;font-weight:700;line-height:1.2}
 .top .sub{font-size:13px;color:#E4EEFF;margin-top:2px}
 /* tapa sólida detrás de la hora y la batería: sin difuminado */
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--azul);z-index:70}
 html{background:var(--azul)}body{background:var(--bg)}
 .estado{border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:600}
 .estado i{width:9px;height:9px;border-radius:5px;display:block}
@@ -183,3 +182,39 @@ html:has(.modo-apilada){scroll-snap-type:y proximity}
 .cargando{padding:0}
 .esq{background:linear-gradient(90deg,#E4E9F0 0%,#F2F5F9 50%,#E4E9F0 100%);background-size:200% 100%;animation:brillo 1.2s linear infinite;border-radius:20px}
 @keyframes brillo{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* Escala más chica, estilo iPhone */
+.top{padding:calc(env(safe-area-inset-top) + 12px) 18px 18px}
+.top.alto{padding-bottom:70px}
+.top h1{font-size:19px;letter-spacing:-.2px}
+.tit-grande{font-size:28px!important;font-weight:700!important;letter-spacing:-.5px}
+.top .sub{font-size:12px}
+.hero{margin-top:-56px;padding:16px 18px 4px;border-radius:20px}
+.hero-tot{padding-bottom:12px}
+.hero-tot .lbl{font-size:13px!important}
+.hero-num{font-size:34px;font-weight:700;letter-spacing:-.8px;margin-top:2px}
+.hero-tot .nota{font-size:12px}
+.delta{font-size:11px;padding:2px 7px}
+.acc{padding:12px 0 10px}
+.acc a,.acc button{font-size:11px!important;gap:6px!important}
+.t{width:44px;height:44px;border-radius:13px}
+.titulo-sec{font-size:15px;margin:18px 20px 8px}
+.modo-apilada .tit-pila{height:48px;padding:8px 20px}
+.vista button{width:32px;height:26px}
+.vista svg{width:16px;height:16px}
+.corral{border-radius:18px;margin:10px 16px 0}
+.pila .in{padding:14px 16px 14px}
+.pila .nom{font-size:16px}
+.corral .nota{font-size:13px}
+.chip{font-size:10.5px;padding:4px 8px;border-radius:7px}
+.pila .dos{margin-top:10px;gap:8px}
+.pila .caja{padding:10px 12px;border-radius:12px}
+.pila .num{font-size:22px}
+.lbl{font-size:11px}
+.banda{padding:8px 16px;font-size:11.5px}
+.dot{width:10px;height:10px}
+.card{border-radius:18px;padding:16px}
+.nav{padding:4px;border-radius:28px}
+.nav a,.nav button{height:48px;border-radius:24px;font-size:10px}
+.nav svg{width:21px;height:21px}
+.btn{height:48px;font-size:16px;border-radius:14px}
