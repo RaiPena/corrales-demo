@@ -412,7 +412,7 @@ async function elegirPesada({ id, med }) {
   const sug = cierre ? trab.find((x) => x.pesados / x.en_corral >= 0.95 && difDias(med.inicio, x.fecha) >= 30) : null;
   if (sug) trab.sort((a, b) => (a === sug ? -1 : b === sug ? 1 : 0));
   let sel = (sug || trab[0])?.trabajo_id || null;
-  const desb = (x) => `Desbaste ${n(x.desbaste_pct, 1)} %${x.desbaste_propio ? '' : ' (del establecimiento)'}`;
+  const desb = (x) => x.desbaste_propio ? `Desbaste ${n(x.desbaste_pct, 1)} %` : 'Sin desbaste cargado';
   const pinta = async (msg = '') => {
     const t = trab.find((x) => x.trabajo_id === sel);
     const falt = t ? await q(sb.rpc('f_medicion_faltantes', { p_corral: corral, p_fecha: t.fecha, p_trabajo: t.trabajo_id })) : [];
