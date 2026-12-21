@@ -358,7 +358,10 @@ async function corralMedicion(id) {
   const hechos = [
     { f: D, cls: 'hoy', t: `Hoy · día ${dia}`, d: `${n(c.kg_ms)} kg MS entregados desde el inicio` },
     ...Object.values(grupos).map((g) => ({ f: g.f, cls: '', t: `${g.ent ? 'Entraron' : 'Salieron'} ${n(g.n)} animales`, d: '' })),
-    ...trab.filter((t) => t.fecha > med.inicio && t.pesados > 0).map((t) => ({ f: t.fecha, cls: 'parcial', t: `Pesada · ${n(t.pesados)} de ${n(t.en_corral)}`, d: 'Parcial: no corta la medición' })),
+    ...trab.filter((t) => t.fecha > med.inicio && t.pesados > 0).map((t) => {
+      const puede = t.pesados / t.en_corral >= 0.95 && difDias(med.inicio, t.fecha) >= 30;
+      return { f: t.fecha, cls: puede ? '' : 'parcial', t: `Pesada · ${n(t.pesados)} de ${n(t.en_corral)}`,
+        d: puede ? `Puede cerrar la medición · día ${difDias(med.inicio, t.fecha)} · <a href="#cerrar-${med.id}" style="color:#1D5FC2;font-weight:700">Cerrar con esta ›</a>` : 'Parcial: no corta la medición' }; }),
     { f: med.inicio, cls: '', t: 'Inicio de la medición', d: `${n(c.cab_inicio)} cab · ${n((c.kg_inicio || 0) / 1000, 1)} t${med.estimado_inicio ? ' · estimado' : ' · pesado'}` },
   ].sort((a, b) => (b.f > a.f ? 1 : b.f < a.f ? -1 : 0));
   pintar(`${await cabeceraCorral(id, 'medicion', [[n(c.kg_ms ? c.kg_ms / 1000 : null, 1) + ' t', 'MS entregada'], [n((c.cab_entradas || 0) + (c.cab_salidas || 0)), 'movimientos'], [dia >= 30 ? n(c.conversion, 1) : '—', dia >= 30 ? 'conversión' : 'conv. desde día 30']])}
@@ -401,15 +404,22 @@ async function sinMedicion(id, D) {
 // Elegir pesada (inicio o cierre) + faltantes + confirmar.
 async function elegirPesada({ id, med }) {
   const corral = Number(id); const c = (await corrales()).find((x) => x.id === corral);
-  const trab = (await q(sb.rpc('f_trabajos_corral', { p_corral: corral }))).filter((t) => t.en_corral > 0 && t.pesados > 0 && (!med || t.fecha > med.inicio));
-  const cierre = !!med; let sel = trab[0]?.trabajo_id || null;
+  const todos = await q(sb.rpc('f_trabajos_corral', { p_corral: corral }));
+  const trab = todos.filter((t) => t.en_corral > 0 && t.pesados > 0 && (!med || t.fecha > med.inicio));
+  const cierre = !!med;
+  const tIni = cierre ? todos.find((x) => x.trabajo_id === med.trabajo_inicio_id) : null;
+  // Sugerida para cerrar: 95 % o más de las cabezas pesadas y al menos 30 días
+  const sug = cierre ? trab.find((x) => x.pesados / x.en_corral >= 0.95 && difDias(med.inicio, x.fecha) >= 30) : null;
+  if (sug) trab.sort((a, b) => (a === sug ? -1 : b === sug ? 1 : 0));
+  let sel = (sug || trab[0])?.trabajo_id || null;
+  const desb = (x) => `Desbaste ${n(x.desbaste_pct, 1)} %${x.desbaste_propio ? '' : ' (del establecimiento)'}`;
   const pinta = async (msg = '') => {
     const t = trab.find((x) => x.trabajo_id === sel);
     const falt = t ? await q(sb.rpc('f_medicion_faltantes', { p_corral: corral, p_fecha: t.fecha, p_trabajo: t.trabajo_id })) : [];
     pintar(`<div class="top"><div class="fila">${volver(`#corral-${id}-medicion`)}<div><div class="sub">${cierre ? 'Cerrar' : 'Iniciar'} medición</div><h1>${esc(c?.nombre)}</h1></div></div></div>
       <div class="titulo-sec">¿Con qué pesada ${cierre ? 'cierra' : 'arranca'}?</div>
       <div class="cont" role="radiogroup">${trab.map((x) => `<button type="button" role="radio" aria-checked="${x.trabajo_id === sel}" class="opc ${x.trabajo_id === sel ? 'on' : ''}" data-t="${esc(x.trabajo_id)}">
-        <span class="radio"></span><span style="flex:1"><b>${esc(x.trabajo)}</b><div class="nota">${dm(x.fecha)}${cierre ? ` · día ${difDias(med.inicio, x.fecha)}` : ''}</div></span>
+        <span class="radio"></span><span style="flex:1"><b>${esc(x.trabajo)}</b>${x === sug ? ' <span class="chip c-normal" style="vertical-align:middle">SUGERIDA</span>' : ''}<div class="nota">${dm(x.fecha)}${cierre ? ` · día ${difDias(med.inicio, x.fecha)}` : ''} · ${desb(x)}</div></span>
         <b style="color:${x.pesados >= x.en_corral ? 'var(--verde)' : 'var(--ambart)'}">${n(x.pesados)}/${n(x.en_corral)}</b></button>`).join('') || '<div class="msg info" style="margin:0">No hay pesadas de este corral' + (cierre ? ' después del inicio' : '') + '. Pesalo en la manga y volvé.</div>'}</div>
       ${t && falt.length ? `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Faltan ${n(falt.length)}</h2><span class="nota">de ${n(t.en_corral)}</span></div>
         <div class="nota">Cargá su peso de ese día o pesalos en la manga.</div>
@@ -418,6 +428,8 @@ async function elegirPesada({ id, med }) {
           <input class="inp" style="width:92px;height:46px;text-align:right" id="p-${esc(f.animal_id)}" data-a="${esc(f.animal_id)}" inputmode="numeric" placeholder="kg"></div>`).join('')}
         ${falt.length > 30 ? `<div class="nota">y ${n(falt.length - 30)} más</div>` : ''}
         <button class="btn s" id="guardarPesos" type="button" style="margin-top:12px">Guardar pesos</button></div>` : ''}
+      ${t && tIni && Number(t.desbaste_pct) !== Number(tIni.desbaste_pct) ? `<div class="msg err">El inicio tiene desbaste ${n(tIni.desbaste_pct, 1)} % y esta pesada ${n(t.desbaste_pct, 1)} %. Para comparar bien, las dos puntas tienen que tener el mismo.</div>` : ''}
+      ${t && cierre && difDias(med.inicio, t.fecha) < 30 ? `<div class="msg info">Con ${difDias(med.inicio, t.fecha)} días el resultado se muestra igual, pero queda marcado como corto: el error de pesada pesa más.</div>` : ''}
       ${msg ? `<div class="msg err">${esc(msg)}</div>` : ''}
       ${t ? `<div class="pie"><button class="btn ${cierre ? 'n' : 'p'}" id="ok" type="button" ${falt.length ? 'disabled' : ''}>${cierre ? 'Cerrar y ver resultado' : 'Iniciar medición'}</button>
         ${falt.length ? `<button class="btn s" id="okEst" type="button">${cierre ? 'Cerrar' : 'Iniciar'} igual · queda Estimado</button>` : ''}</div>` : ''}`, 'resumenes');
@@ -441,14 +453,19 @@ async function elegirPesada({ id, med }) {
 
 async function resultado(mid) {
   const m = (await q(sb.from('medicion_corral').select('*').eq('id', mid)))[0];
-  const c = (await corrales()).find((x) => x.id === m.corral_id); const est = m.estimado_inicio || m.estimado_cierre;
+  const c = (await corrales()).find((x) => x.id === m.corral_id);
+  const pct = Number(m.pct_kg_pesados ?? 100);
+  const cal = pct >= 95 ? ['PESADO', 'c-normal'] : pct >= 70 ? ['ESTIMADO', 'c-irregular'] : ['POCO CONFIABLE', 'c-revisar'];
+  const muertes = (await q(sb.from('movimiento_corral').select('id,motivo').eq('tipo', 'egreso').eq('corral_desde_id', m.corral_id).gt('fecha', m.inicio).lte('fecha', m.cierre).ilike('motivo', '%muert%'))).length;
   const fila = (k, v, s = '') => `<div class="fila-lista" style="${s}"><span>${k}</span><b class="der">${v}</b></div>`;
   pintar(`<div class="top alto" style="text-align:center"><div class="sub">${esc(c?.nombre)} · medición cerrada</div><div style="font-weight:600;margin-top:4px">${dm(m.inicio)} → ${dm(m.cierre)} · ${n(m.dias)} días</div>
-      <span class="chip ${est ? 'c-irregular' : 'c-normal'}" style="display:inline-block;margin-top:10px">${est ? 'ESTIMADO' : 'PESADO'} · ${n(m.pct_kg_pesados)} % de kg pesados</span></div>
+      <span class="chip ${cal[1]}" style="display:inline-block;margin-top:10px">${cal[0]} · ${n(m.pct_kg_pesados)} % de kg pesados</span>${m.dias < 30 ? ' <span class="chip c-irregular" style="display:inline-block;margin-top:10px">CORTA · menos de 30 días</span>' : ''}
+      ${pct < 70 ? '<div class="sub" style="margin-top:6px">La mayoría de los kilos son estimados</div>' : ''}</div>
     <div class="card" style="margin-top:-62px;text-align:center;box-shadow:0 8px 24px rgba(30,60,110,.10)"><div class="lbl" style="font-size:14px">Conversión</div>
       <div style="font-size:56px;font-weight:800;line-height:1.1">${n(m.conversion, 1)}</div><div class="nota">kg de MS por kg ganado</div>
       <div class="dos"><div class="caja"><div class="num">${n(m.adpv, 2)}</div><div class="lbl">kg/día</div></div><div class="caja"><div class="num">${n(m.kg_producidos)}</div><div class="lbl">kg producidos</div></div></div></div>
-    <div class="card"><h2>Balance</h2>${fila('Al cierre', n(m.kg_cierre) + ' kg')}${fila('+ Salieron', n(m.kg_salidas) + ' kg')}${fila('− Al inicio', n(m.kg_inicio) + ' kg')}${fila('− Entraron', n(m.kg_entradas) + ' kg')}${fila('<b>= Producidos</b>', n(m.kg_producidos) + ' kg', 'color:var(--verde)')}</div>
+    <div class="card"><h2>Balance</h2>${fila('Al cierre', n(m.kg_cierre) + ' kg')}${fila('+ Salieron', n(m.kg_salidas) + ' kg')}${fila('− Al inicio', n(m.kg_inicio) + ' kg')}${fila('− Entraron', n(m.kg_entradas) + ' kg')}${fila('<b>= Producidos</b>', n(m.kg_producidos) + ' kg', 'color:var(--verde)')}
+      ${fila('Murieron', muertes ? `${n(muertes)} (${n(100 * muertes / (m.cab_prom || 1), 1)} %)` : 'ninguno', 'border-top:1px solid #E3E7EE;margin-top:6px')}</div>
     <div class="card" style="display:flex;justify-content:space-between"><div><div class="num" style="font-size:20px">${n(m.kg_ms / 1000, 1)} t</div><div class="lbl">MS entregada</div></div>
       <div style="text-align:right"><div class="num" style="font-size:20px">${n(m.kg_ms / m.cab_dias, 1)} kg</div><div class="lbl">MS por cab/día</div></div></div>
     <div class="pie"><a class="btn p" href="#iniciar-${m.corral_id}">Iniciar nueva medición</a><a class="btn s" href="#corrales">Listo</a></div>`, 'resumenes');
